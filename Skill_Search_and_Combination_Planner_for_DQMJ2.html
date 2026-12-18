@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#243b53">
+<title>SSCP FOR DQMJ2</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18212b;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0}header{background:#243b53;color:#fff;padding:18px 16px}
+h1{font-size:1.25rem;margin:0 0 6px}header p{margin:0;font-size:.9rem;opacity:.9}
+main{max-width:850px;margin:auto;padding:14px}.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
+.tabs button{white-space:nowrap;flex:1;padding:10px 8px;border:1px solid #c8d3df;background:#fff;color:#243b53;border-radius:10px}
+.tabs button.active{background:#243b53;color:#fff}.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border:1px solid #dce3eb;border-radius:14px;padding:15px;margin:0 0 12px;box-shadow:0 2px 7px #1b35500a}
+label{display:block;font-weight:650;margin:12px 0 6px}input,textarea,select{font:inherit;width:100%;padding:11px;border:1px solid #c7d2de;border-radius:9px;background:#fff}
+textarea{min-height:100px;resize:vertical}button{font:inherit;border:0;border-radius:9px;padding:10px 13px;background:#2872c7;color:white;cursor:pointer}
+button.secondary{background:#e7eef6;color:#243b53}button.small{padding:6px 9px;font-size:.85rem}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}.search-input-row button{flex:0 0 auto;white-space:nowrap}
+.hint,.muted{font-size:.88rem;color:#5e6b78}.hint{margin:7px 0}.result{border:1px solid #d9e2ec;border-radius:11px;padding:12px;margin:10px 0;background:#fff}
+.result-title{font-weight:750;margin-bottom:8px}.pills{display:flex;flex-wrap:wrap;gap:7px}.pill{display:inline-flex;align-items:center;gap:5px;background:#eaf2fb;border-radius:20px;padding:6px 10px;font-size:.9rem}.selected-condition-group{margin:7px 0}.selected-condition-group>strong{display:block;font-size:.88rem;color:#526273;margin-bottom:5px}.selected-condition-group .pill{border:0;cursor:pointer}.selected-condition-group .pill:hover{background:#d8e7f7}
+.empty{padding:15px;text-align:center;background:#f7f9fc;border-radius:10px;color:#566574}.checkbox-list label{font-weight:normal;display:flex;gap:8px;align-items:center;margin:8px 0}.checkbox-list input{width:auto}.technique-category-group{margin:10px 0 12px;border:1px solid #d9e2ef;border-radius:7px;overflow:hidden}.technique-category-heading{font-size:1rem;margin:0;padding:9px 10px;background:#eaf1fb;border-left:4px solid #5276a7;cursor:pointer;list-style:none}.technique-category-heading::-webkit-details-marker{display:none}.technique-category-heading::before{content:"＋";display:inline-block;width:1.5em;font-size:.9em}.technique-category-group[open]>.technique-category-heading::before{content:"−"}.technique-category-items{padding:6px 10px}
+.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status-grid label{margin:8px 0}.status-grid input{margin-top:5px}
+details{margin-top:8px}summary{cursor:pointer;color:#245b91}.search-options{border-top:1px solid #e2e8f0;padding-top:11px;margin-top:12px}.search-options summary{padding:3px 0;min-height:28px}.search-options[open] summary{margin-bottom:5px}.footer{font-size:.8rem;color:#687685;text-align:center;padding:15px}
+
+.technique-result-group{margin:10px 0 14px;border:1px solid #d7e0ea;border-radius:8px;overflow:hidden;background:#fff}
+.technique-result-heading{font-size:1rem;font-weight:700;margin:0;padding:9px 11px;background:#174b73;color:#fff}
+.technique-result-items{padding:0 10px}
+.skill-source-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 3px;border-bottom:1px solid #e5ebf1}
+.skill-source-row:nth-child(even){background:#f0f5f9}
+.skill-source-row:last-child{border-bottom:0}
+.skill-source-name{overflow-wrap:anywhere}.skill-source-points{white-space:nowrap;font-weight:700}
+.condition-technique{background:#fff0c2!important;color:#704b00!important;border-left:4px solid #d99a18}
+.condition-technique .skill-source-name{font-weight:750}
+.combo-detail{margin-top:10px;border:1px solid #d7e0ea;border-radius:8px;overflow:hidden;background:#fff}
+.combo-detail>summary{padding:10px 12px;background:#eaf1fb;color:#174b73;font-weight:700;list-style:none}
+.combo-detail>summary::-webkit-details-marker{display:none}
+.combo-detail>summary::before{content:"＋";display:inline-block;width:1.5em}
+.combo-detail[open]>summary::before{content:"−"}
+.combo-technique{margin:8px 9px;border:1px solid #dce5ee;border-radius:7px;overflow:hidden}
+.combo-technique>summary{padding:9px 10px;background:#f3f7fb;color:#243b53;font-weight:650;list-style:none}
+.combo-technique>summary::-webkit-details-marker{display:none}
+.combo-technique>summary::before{content:"＋";display:inline-block;width:1.5em}
+.combo-technique[open]>summary::before{content:"−"}
+.combo-technique .technique-result-items{padding:0 9px}
+
+.stopped-technique{background:#eef1f4!important;color:#7b8794!important;border-left:4px solid #aab4bf}
+.stopped-technique .skill-source-name{text-decoration:line-through;text-decoration-color:#aab4bf}
+.remove-technique{border:0;cursor:pointer;background:#e8eef5;color:#23415f;padding:6px 9px}
+#findCombos:disabled{opacity:.65;cursor:wait}
+
+.result-skill-actions{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:6px}
+.result-skill-actions button{font-size:.78rem;padding:4px 7px;line-height:1.2}
+.technique-category-items label{display:block;padding:4px 0}
+</style>
+</head>
+<body>
+<header><h1>ドラゴンクエストモンスターズ JOKER2</h1><p>スキル逆引き・組み合わせ検索ツール</p></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="search">特技から探す</button>
+<button data-tab="skills">スキル一覧</button>
+<button data-tab="combo">組み合わせ検索</button>
+</div>
+<section id="search" class="panel active">
+<div class="card"><label for="searchTerm">特技名で検索</label><div class="row search-input-row"><input id="searchTerm" placeholder="例：メラ、かえん斬り"><button id="clearSearchTerm" type="button" class="secondary">クリア</button></div><p class="hint">特技名ごとにまとめて、習得できるスキルと必要SPを表示します。</p></div>
+<div id="searchResults"></div>
+</section>
+<section id="skills" class="panel">
+ <div class="card"><label for="skillListTerm" style="margin-top:0">スキル名で検索</label><div class="row search-input-row"><input id="skillListTerm" placeholder="例：メラ&イオ、HP回復"><button id="clearSkillListTerm" type="button" class="secondary">クリア</button></div><p class="hint">スキル名で絞り込めます。各スキルを開くと、覚える特技と必要SPを確認できます。</p></div>
+ <div id="skillListResults"></div>
+</section>
+<section id="combo" class="panel">
+<div class="card">
+<label for="maxSkills" style="margin-top:0">スキル数の上限</label><select id="maxSkills"><option value="3">3個まで</option><option value="4">4個まで</option><option value="5" selected>5個まで</option></select>
+<details class="search-options">
+<summary><strong>覚えたい特技を選択</strong></summary>
+<div style="padding-top:8px">
+<label for="techniqueFilter">特技名で検索</label>
+<div class="row search-input-row"><input id="techniqueFilter" placeholder="特技名で絞り込み"><button id="clearTechniqueFilter" type="button" class="secondary">クリア</button></div>
+<p class="hint">覚えたい特技にチェックを入れてください。</p>
+<div id="techniqueChecklist" class="checkbox-list"></div>
+</div>
+</details>
+<details class="search-options">
+<summary><strong>必ず入れたいスキル（任意）</strong></summary>
+<div style="padding-top:8px"><label for="requiredSkillFilter">スキル名で検索</label>
+<div class="row search-input-row"><input id="requiredSkillFilter" placeholder="必ず入れたいスキルを検索"><button id="clearRequiredSkillFilter" type="button" class="secondary">クリア</button></div>
+<div id="requiredSkills" class="checkbox-list"></div>
+<p class="hint">必須スキルもスキル数の上限に含まれます。</p></div>
+</details>
+<details class="search-options">
+<summary><strong>除外したいスキル（任意）</strong></summary>
+<div style="padding-top:8px"><label for="excludedSkillFilter">スキル名で検索</label>
+<div class="row search-input-row"><input id="excludedSkillFilter" placeholder="除外したいスキルを検索"><button id="clearExcludedSkillFilter" type="button" class="secondary">クリア</button></div>
+<div id="excludedSkills" class="checkbox-list"></div>
+<p class="hint">選択したスキルを組み合わせに含めません。</p></div>
+</details>
+<details class="search-options">
+<summary><strong>除外したい特技（任意）</strong></summary>
+<div style="padding-top:8px"><label for="excludedTechniqueFilter">特技名で検索</label>
+<div class="row search-input-row"><input id="excludedTechniqueFilter" placeholder="除外したい特技を検索"><button id="clearExcludedTechniqueFilter" type="button" class="secondary">クリア</button></div>
+<div id="excludedTechniquesList" class="checkbox-list"></div>
+<p class="hint">実際に習得する特技だけを判定します。除外特技を覚える直前でSPを止められる場合は、組み合わせに表示します。</p></div>
+</details>
+<details class="search-options">
+<summary><strong>ステータス補正（任意）</strong></summary>
+<div class="status-grid" style="padding-top:8px">
+<label>HP 以上<input id="comboMinHP" type="number" min="0" value="0"></label>
+<label>MP 以上<input id="comboMinMP" type="number" min="0" value="0"></label>
+<label>攻撃力 以上<input id="comboMinATK" type="number" min="0" value="0"></label>
+<label>守備力 以上<input id="comboMinDEF" type="number" min="0" value="0"></label>
+<label>すばやさ 以上<input id="comboMinSPD" type="number" min="0" value="0"></label>
+<label>かしこさ 以上<input id="comboMinINT" type="number" min="0" value="0"></label>
+</div>
+<p class="hint">0の項目は条件にしません。</p>
+</details>
+<div class="selected-techniques-area" style="margin-top:14px;padding:10px;border:1px solid #dce3eb;border-radius:10px;background:#f8fafc">
+<strong style="display:block;margin-bottom:6px">選択中の条件</strong>
+<p class="hint" id="selectedTechniqueCount" style="margin:0 0 4px">選択中の特技：0個</p>
+<div id="selectedTechniqueChips" class="pills" aria-live="polite"></div>
+</div>
+<div class="row" style="margin-top:10px;flex-wrap:wrap">
+<button id="findCombos">組み合わせを検索</button>
+<button id="toggleExtraTechniqueSearch" type="button" class="secondary" aria-expanded="false" aria-controls="extraTechniqueSearch">＋ 追加できる特技を探す</button>
+<button class="secondary" id="clearCombos">条件をクリア</button>
+</div>
+<div id="extraTechniqueSearch" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0">
+<h2 style="font-size:1.05rem;margin:0 0 8px">追加スキルの特技を検索</h2>
+<p class="hint">スキル枠に余裕があるとき、別のスキルで覚える特技をここで選び、検索条件に追加できます。</p>
+<label for="extraTechniqueFilter">特技名で検索</label>
+<div class="row search-input-row"><input id="extraTechniqueFilter" placeholder="追加したい特技を検索"><button id="clearExtraTechniqueFilter" type="button" class="secondary">クリア</button></div>
+<div id="extraTechniqueChecklist" class="checkbox-list"></div>
+<p class="hint" id="extraTechniqueCount">選択中：0個</p>
+<div id="extraParameterBonuses" style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0">
+<h3 style="font-size:1rem;margin:0 0 6px">追加できるパラメータ</h3>
+<p class="hint">現在の条件に使っているスキルを除き、追加できるスキルの組み合わせごとの上昇値を表示します。数値を選ぶと、その値をパラメータ条件に追加します。</p>
+<div id="extraParameterBonusList"></div>
+</div>
+</div>
+<p id="searchProgress" class="hint" role="status" aria-live="polite" hidden></p>
+</div>
+<div id="comboResults"></div>
+</section>
+<div class="footer">ファン向け非公式ツール／Produced by いえもん
+Developed with ChatGPT</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const clean = s => String(s ?? '').trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const makeId = () => 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+// 漢字を含む標準スキル名・特技名の読み。ひらがな入力でも検索できるようにします。
+const SEARCH_READINGS = {
+ '火炎':'かえん','火炎2':'かえん2','火炎3':'かえん3','吹雪':'ふぶき','吹雪2':'ふぶき2','吹雪3':'ふぶき3',
+ 'ふうえんの剣技':'ふうえんのけんぎ','ふうらいの剣技':'ふうらいのけんぎ','ばくひょうの剣技':'ばくひょうのけんぎ','びゃくやの剣技':'びゃくやのけんぎ',
+ 'HP回復':'えいちぴーかいふく','全体回復':'ぜんたいかいふく','いじょう回復':'いじょうかいふく','MP回復':'えむぴーかいふく',
+ 'VS呪文':'ぶいえすじゅもん','VS呪文2':'ぶいえすじゅもん2','ため息':'ためいき','ふういんの技':'ふういんのわざ','神聖':'しんせい','死神':'しにがみ','けもの道':'けものみち',
+ '竜王':'りゅうおう','竜神王':'りゅうじんおう','あんこくの魔神':'あんこくのまじん','海王神':'かいおうしん','神鳥レティス':'しんちょうレティス','闘神レオソード':'とうしんレオソード',
+ '攻撃力アップ':'こうげきりょくあっぷ','攻撃力アップ2':'こうげきりょくあっぷ2','攻撃力アップ3':'こうげきりょくあっぷ3',
+ '守備力アップ':'しゅびりょくあっぷ','守備力アップ2':'しゅびりょくあっぷ2','守備力アップ3':'しゅびりょくあっぷ3',
+ '体技ガード':'たいぎがーど','斬撃ガード':'ざんげきがーど','炎ブレスガード':'ほのおぶれすがーど','吹雪ブレスガード':'ふぶきぶれすがーど',
+ '息ふうじガード':'いきふうじがーど','踊りふうじガード':'おどりふうじがーど','聖なる吹雪SP':'せいなるふぶきえすぴー','回復SP':'かいふくえすぴー',
+ '攻撃力アップSP':'こうげきりょくあっぷえすぴー','守備力アップSP':'しゅびりょくあっぷえすぴー','火炎ガードSP':'かえんがーどえすぴー','吹雪ガードSP':'ふぶきがーどえすぴー',
+ '戦士':'せんし','竜のひざけ':'りゅうのひざけ',
+ '火炎斬り':'かえんぎり','れっぱ斬り':'れっぱぎり','れんごく斬り':'れんごくぎり','ばくれん斬り':'ばくれんぎり','しんくう斬り':'しんくうぎり','ふうじん斬り':'ふうじんぎり','いなずま斬り':'いなずまぎり','らいじん斬り':'らいじんぎり','ひょうけつ斬り':'ひょうけつぎり',
+ '火の息':'ひのいき','火炎の息':'かえんのいき','息をすいこむ':'いきをすいこむ','はげしい炎':'はげしいほのお','斬撃ふうじガード+':'ざんげきふうじがーど+',
+ '体技ふうじガード+':'たいぎふうじがーど+','炎ブレスガード+':'ほのおぶれすがーど+','つめたい息':'つめたいいき','こおりの息':'こおりのいき','こごえる吹雪':'こごえるふぶき','かがやく息':'かがやくいき',
+ '吹雪ブレスガード+':'ふぶきぶれすがーど+','全てをすいこむ':'すべてをすいこむ','ドラゴン斬り':'どらごんぎり','メタル斬り':'めたるぎり','聖魔斬':'せいまざん','スライム斬り':'すらいむぎり',
+ '攻撃力ギャンブル':'こうげきりょくぎゃんぶる','まじゅう斬り':'まじゅうぎり','特攻':'とっこう','あくま斬り':'あくまぎり','守備力ギャンブル':'しゅびりょくぎゃんぶる','しぜん斬り':'しぜんぎり','ぶっしつ斬り':'ぶっしつぎり',
+ 'まぶしい光':'まぶしいひかり','メダパニ斬り':'めだぱにぎり','ゾンビ斬り':'ぞんびぎり','マホトラ踊り':'まほとらおどり','だつりょく斬り':'だつりょくぎり','光のはどう':'ひかりのはどう','アモールの雨':'あもーるのあめ',
+ 'もろば斬り':'もろばぎり','作戦ふうじ':'さくせんふうじ','魔神斬り':'まじんぎり','会心ふうじ':'かいしんふうじ','踊りふうじ':'おどりふうじ','体技ふうじ':'たいぎふうじ','斬撃ふうじ':'ざんげきふうじ',
+ 'まどいの息':'まどいのいき','どく攻撃':'どくこうげき','どくの息':'どくのいき','マヒ攻撃':'まひこうげき','やけつく息':'やけつくいき','もうどくの息':'もうどくのいき','もうどく斬り':'もうどくぎり',
+ 'あまい息':'あまいいき','マヌーサ斬り':'まぬーさぎり','ねむり攻撃':'ねむりこうげき','ぬすっと斬り':'ぬすっとぎり','発火':'はっか','ふしぎな踊り':'ふしぎなおどり','さそう踊り':'さそうおどり','死の踊り':'しのおどり',
+ 'ぶきみな光':'ぶきみなひかり','息ふうじガード+':'いきふうじがーど+','水しぶき':'みずしぶき','てっぽう水':'てっぽうみず','自動MP回復':'じどうえむぴーかいふく','踊りふうじガード+':'おどりふうじがーど+','自動HP回復':'じどうえいちぴーかいふく',
+ 'さみだれ斬り':'さみだれぎり','【特殊】どく攻撃':'とくしゅどくこうげき','火炎竜':'かえんりゅう','【特殊】こんらん攻撃':'とくしゅこんらんこうげき','【特殊】マヒ攻撃':'とくしゅまひこうげき','全ての武器装備':'すべてのぶきそうび','【特殊】ねむり攻撃':'とくしゅねむりこうげき','じごくの踊り':'じごくのおどり',
+ '攻撃力+3':'こうげきりょく+3','攻撃力+5':'こうげきりょく+5','攻撃力+10':'こうげきりょく+10','攻撃力+12':'こうげきりょく+12','攻撃力+15':'こうげきりょく+15','攻撃力+18':'こうげきりょく+18','攻撃力+21':'こうげきりょく+21','攻撃力+24':'こうげきりょく+24','攻撃力+27':'こうげきりょく+27','攻撃力+30':'こうげきりょく+30',
+ '守備力+3':'しゅびりょく+3','守備力+5':'しゅびりょく+5','守備力+10':'しゅびりょく+10','守備力+12':'しゅびりょく+12','守備力+15':'しゅびりょく+15','守備力+18':'しゅびりょく+18','守備力+21':'しゅびりょく+21','守備力+24':'しゅびりょく+24','守備力+27':'しゅびりょく+27','守備力+30':'しゅびりょく+30',
+ '最大HP+5':'さいだいえいちぴー+5','最大HP+10':'さいだいえいちぴー+10','最大HP+15':'さいだいえいちぴー+15','最大HP+20':'さいだいえいちぴー+20','最大HP+22':'さいだいえいちぴー+22','最大HP+24':'さいだいえいちぴー+24','最大HP+26':'さいだいえいちぴー+26','最大HP+28':'さいだいえいちぴー+28','最大HP+30':'さいだいえいちぴー+30','最大HP+35':'さいだいえいちぴー+35',
+ '最大MP+5':'さいだいえむぴー+5','最大MP+10':'さいだいえむぴー+10','最大MP+15':'さいだいえむぴー+15','最大MP+20':'さいだいえむぴー+20','最大MP+22':'さいだいえむぴー+22','最大MP+24':'さいだいえむぴー+24','最大MP+26':'さいだいえむぴー+26','最大MP+28':'さいだいえむぴー+28','最大MP+30':'さいだいえむぴー+30','最大MP+35':'さいだいえむぴー+35','しょうひMP半分':'しょうひえむぴーはんぶん'
+};
+// 特技の略称・通称。画面上の表示名は正式名称のままにし、検索時だけ参照します。
+// 略称を追加するときは「正式名称: ['略称1', '略称2']」の形式でここに追記してください。
+const TECHNIQUE_ALIASES = {
+ 'てんしのきまぐれ': ['てんきま'],
+ 'メガザルダンス': ['メガダン'],
+ 'マヒャデドス': ['マヒャドデス']
+};
+function toHiragana(value){
+ return String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+}
+function matchesNameSearch(name, query){
+ const q=toHiragana(query);
+ if(!q)return true;
+ const original=toHiragana(name);
+ const reading=toHiragana(SEARCH_READINGS[String(name)]||'');
+ const aliases=(TECHNIQUE_ALIASES[String(name)]||[]).map(toHiragana);
+ return original.includes(q)||Boolean(reading&&reading.includes(q))||aliases.some(alias=>alias.includes(q));
+}
+let skills = [];
+// スキルIDから情報をすぐ取得できるよう、起動時に索引を作成します。
+let skillById = new Map();
+// 特技名から習得元スキルを引ける索引。標準データ読み込み時に一度だけ構築します。
+let techniqueSourcesByKey = new Map();
+// 特技一覧はデータ・カテゴリー構成が変わったときだけ再構築します。
+let allTechniquesCache = null;
+let techniqueOrderCache = null;
+function invalidateAllTechniquesCache(){ allTechniquesCache = null; techniqueOrderCache = null; }
+function rebuildTechniqueSourceIndex(){
+  const index = new Map();
+  skills.forEach(skill=>skill.techniques.forEach(technique=>{
+    const name=clean(technique.name), key=name.toLocaleLowerCase();
+    if(!name)return;
+    if(!index.has(key))index.set(key,{name,items:[],skillIds:new Set()});
+    const entry=index.get(key);
+    if(entry.skillIds.has(skill.id))return;
+    entry.skillIds.add(skill.id);
+    entry.items.push({skill,technique});
+  }));
+  techniqueSourcesByKey=index;
+  invalidateAllTechniquesCache();
+}
+function getTechniqueSources(name){
+  return techniqueSourcesByKey.get(String(name??'').toLocaleLowerCase())?.items||[];
+}
+// 通常版ジョーカー2の標準データ。特技名と必要SPは同じ配列要素にまとめて登録します。
+// 例：{name:'メラ',sp:3}。同名特技が複数回登場しても、それぞれのSPを保持できます。
+const DEFAULT_SKILLS = [
+ {name:'メラ&イオ', techniques:[{name:'メラ',sp:3},{name:'火炎斬り',sp:8},{name:'イオ',sp:15},{name:'れっぱ斬り',sp:24},{name:'メラミ',sp:36},{name:'イオラ',sp:50}]},
+ {name:'メラ&イオ2', techniques:[{name:'火炎斬り',sp:5},{name:'れっぱ斬り',sp:10},{name:'メラミ',sp:20},{name:'イオラ',sp:30},{name:'メラゾーマ',sp:45},{name:'イオナズン',sp:60},{name:'メラガード+',sp:75}]},
+ {name:'メラ&イオ3', techniques:[{name:'メラゾーマ',sp:8},{name:'イオナズン',sp:16},{name:'れんごく斬り',sp:28},{name:'ばくれん斬り',sp:40},{name:'メラガイアー',sp:65},{name:'イオグランデ',sp:90},{name:'メラガード+',sp:95},{name:'イオガード+',sp:100}]},
+ {name:'メラ&バギ', techniques:[{name:'メラ',sp:3},{name:'バギ',sp:7},{name:'しんくう斬り',sp:14},{name:'バギマ',sp:24},{name:'火炎斬り',sp:35},{name:'メラミ',sp:50}]},
+ {name:'メラ&バギ2', techniques:[{name:'しんくう斬り',sp:4},{name:'火炎斬り',sp:8},{name:'バギマ',sp:18},{name:'メラミ',sp:28},{name:'バギクロス',sp:43},{name:'メラゾーマ',sp:58},{name:'メラガード+',sp:75}]},
+ {name:'メラ&バギ3', techniques:[{name:'バギクロス',sp:7},{name:'メラゾーマ',sp:15},{name:'ふうじん斬り',sp:27},{name:'れんごく斬り',sp:39},{name:'バギムーチョ',sp:64},{name:'メラガイアー',sp:90},{name:'メラガード+',sp:95},{name:'バギガード+',sp:100}]},
+ {name:'メラ&デイン', techniques:[{name:'メラ',sp:3},{name:'火炎斬り',sp:8},{name:'デイン',sp:17},{name:'ホーリーエッジ',sp:26},{name:'メラミ',sp:38},{name:'ライデイン',sp:50}]},
+ {name:'メラ&デイン2', techniques:[{name:'火炎斬り',sp:4},{name:'ホーリーエッジ',sp:9},{name:'メラミ',sp:19},{name:'ライデイン',sp:29},{name:'メラゾーマ',sp:43},{name:'ギガデイン',sp:57},{name:'メラガード+',sp:75}]},
+ {name:'メラ&デイン3', techniques:[{name:'メラゾーマ',sp:9},{name:'ギガデイン',sp:18},{name:'れんごく斬り',sp:29},{name:'ホーリーラッシュ',sp:40},{name:'メラガイアー',sp:65},{name:'ジゴデイン',sp:90},{name:'メラガード+',sp:95},{name:'デインガード+',sp:100}]},
+ {name:'メラ&ドルマ', techniques:[{name:'メラ',sp:2},{name:'ドルマ',sp:6},{name:'火炎斬り',sp:14},{name:'ダークスパイク',sp:22},{name:'ドルクマ',sp:36},{name:'メラミ',sp:50}]},
+ {name:'メラ&ドルマ2', techniques:[{name:'火炎斬り',sp:5},{name:'ダークスパイク',sp:10},{name:'ドルクマ',sp:20},{name:'メラミ',sp:30},{name:'ドルモーア',sp:44},{name:'メラゾーマ',sp:59},{name:'メラガード+',sp:75}]},
+ {name:'メラ&ドルマ3', techniques:[{name:'メラゾーマ',sp:8},{name:'ドルモーア',sp:16},{name:'れんごく斬り',sp:28},{name:'ダークマッシャー',sp:40},{name:'メラガイアー',sp:65},{name:'ドルマドン',sp:90},{name:'メラガード+',sp:95},{name:'ドルマガード+',sp:100}]},
+ {name:'メラ&ギラ', techniques:[{name:'メラ',sp:3},{name:'火炎斬り',sp:8},{name:'ギラ',sp:15},{name:'いなずま斬り',sp:24},{name:'メラミ',sp:36},{name:'ベギラマ',sp:50}]},
+ {name:'メラ&ギラ2', techniques:[{name:'火炎斬り',sp:5},{name:'いなずま斬り',sp:10},{name:'メラミ',sp:20},{name:'ベギラマ',sp:30},{name:'メラゾーマ',sp:45},{name:'ベギラゴン',sp:60},{name:'メラガード+',sp:75}]},
+ {name:'メラ&ギラ3', techniques:[{name:'メラゾーマ',sp:8},{name:'ベギラゴン',sp:16},{name:'れんごく斬り',sp:28},{name:'らいじん斬り',sp:40},{name:'メラガイアー',sp:65},{name:'ギラグレイド',sp:90},{name:'メラガード+',sp:95},{name:'ギラガード+',sp:100}]},
+ {name:'イオ&バギ', techniques:[{name:'バギ',sp:2},{name:'イオ',sp:6},{name:'バギマ',sp:13},{name:'れっぱ斬り',sp:23},{name:'しんくう斬り',sp:34},{name:'イオラ',sp:50}]},
+ {name:'イオ&バギ2', techniques:[{name:'バギマ',sp:4},{name:'れっぱ斬り',sp:8},{name:'しんくう斬り',sp:18},{name:'イオラ',sp:30},{name:'バギクロス',sp:42},{name:'イオナズン',sp:57},{name:'イオガード+',sp:75}]},
+ {name:'イオ&バギ3', techniques:[{name:'バギクロス',sp:7},{name:'イオナズン',sp:15},{name:'ばくれん斬り',sp:26},{name:'ふうじん斬り',sp:37},{name:'バギムーチョ',sp:63},{name:'イオグランデ',sp:90},{name:'イオガード+',sp:95},{name:'バギガード+',sp:100}]},
+ {name:'イオ&ヒャド', techniques:[{name:'イオ',sp:6},{name:'れっぱ斬り',sp:10},{name:'ヒャド',sp:15},{name:'ひょうけつ斬り',sp:22},{name:'ヒャダルコ',sp:36},{name:'イオラ',sp:50}]},
+ {name:'イオ&ヒャド2', techniques:[{name:'れっぱ斬り',sp:4},{name:'ひょうけつ斬り',sp:8},{name:'ヒャダルコ',sp:16},{name:'イオラ',sp:28},{name:'マヒャド',sp:42},{name:'イオナズン',sp:57},{name:'イオガード+',sp:75}]},
+ {name:'イオ&ヒャド3', techniques:[{name:'マヒャド',sp:7},{name:'イオナズン',sp:14},{name:'ばくれん斬り',sp:26},{name:'ブリザーラッシュ',sp:38},{name:'マヒャデドス',sp:63},{name:'イオグランデ',sp:90},{name:'イオガード+',sp:95},{name:'ヒャドガード+',sp:100}]},
+ {name:'イオ&デイン', techniques:[{name:'イオ',sp:6},{name:'デイン',sp:9},{name:'れっぱ斬り',sp:14},{name:'ホーリーエッジ',sp:19},{name:'ライデイン',sp:32},{name:'イオラ',sp:50}]},
+ {name:'イオ&デイン2', techniques:[{name:'れっぱ斬り',sp:3},{name:'ホーリーエッジ',sp:7},{name:'ライデイン',sp:15},{name:'イオラ',sp:25},{name:'ギガデイン',sp:40},{name:'イオナズン',sp:55},{name:'イオガード+',sp:75}]},
+ {name:'イオ&デイン3', techniques:[{name:'ギガデイン',sp:7},{name:'イオナズン',sp:15},{name:'ばくれん斬り',sp:25},{name:'ホーリーラッシュ',sp:37},{name:'ジゴデイン',sp:62},{name:'イオグランデ',sp:90},{name:'イオガード+',sp:95},{name:'デインガード+',sp:100}]},
+ {name:'イオ&ドルマ', techniques:[{name:'イオ',sp:8},{name:'ドルマ',sp:11},{name:'れっぱ斬り',sp:18},{name:'ダークスパイク',sp:25},{name:'ドルクマ',sp:36},{name:'イオラ',sp:50}]},
+ {name:'イオ&ドルマ2', techniques:[{name:'れっぱ斬り',sp:3},{name:'ダークスパイク',sp:7},{name:'ドルクマ',sp:16},{name:'イオラ',sp:28},{name:'ドルモーア',sp:43},{name:'イオナズン',sp:58},{name:'ドルマガード+',sp:75}]},
+ {name:'イオ&ドルマ3', techniques:[{name:'ドルモーア',sp:7},{name:'イオナズン',sp:15},{name:'ばくれん斬り',sp:25},{name:'ダークマッシャー',sp:37},{name:'ドルマドン',sp:62},{name:'イオグランデ',sp:90},{name:'ドルマガード+',sp:95},{name:'イオガード+',sp:100}]},
+ {name:'イオ&ギラ', techniques:[{name:'ギラ',sp:2},{name:'イオ',sp:6},{name:'ベギラマ',sp:13},{name:'れっぱ斬り',sp:23},{name:'いなずま斬り',sp:34},{name:'イオラ',sp:50}]},
+ {name:'イオ&ギラ2', techniques:[{name:'ベギラマ',sp:4},{name:'れっぱ斬り',sp:8},{name:'いなずま斬り',sp:18},{name:'イオラ',sp:30},{name:'ベギラゴン',sp:42},{name:'イオナズン',sp:57},{name:'イオガード+',sp:75}]},
+ {name:'イオ&ギラ3', techniques:[{name:'ベギラゴン',sp:7},{name:'イオナズン',sp:15},{name:'ばくれん斬り',sp:26},{name:'らいじん斬り',sp:37},{name:'ギラグレイド',sp:63},{name:'イオグランデ',sp:90},{name:'イオガード+',sp:95},{name:'ギラガード+',sp:100}]},
+ {name:'バギ&ヒャド', techniques:[{name:'バギ',sp:3},{name:'ヒャド',sp:7},{name:'バギマ',sp:16},{name:'しんくう斬り',sp:27},{name:'ひょうけつ斬り',sp:38},{name:'ヒャダルコ',sp:50}]},
+ {name:'バギ&ヒャド2', techniques:[{name:'バギマ',sp:5},{name:'しんくう斬り',sp:10},{name:'ひょうけつ斬り',sp:21},{name:'ヒャダルコ',sp:32},{name:'バギクロス',sp:47},{name:'マヒャド',sp:62},{name:'バギガード+',sp:75}]},
+ {name:'バギ&ヒャド3', techniques:[{name:'バギクロス',sp:7},{name:'マヒャド',sp:15},{name:'ふうじん斬り',sp:27},{name:'ブリザーラッシュ',sp:39},{name:'バギムーチョ',sp:64},{name:'マヒャデドス',sp:90},{name:'バギガード+',sp:95},{name:'ヒャドガード+',sp:100}]},
+ {name:'バギ&デイン', techniques:[{name:'バギ',sp:3},{name:'デイン',sp:8},{name:'バギマ',sp:16},{name:'しんくう斬り',sp:26},{name:'ホーリーエッジ',sp:36},{name:'ライデイン',sp:50}]},
+ {name:'バギ&デイン2', techniques:[{name:'バギマ',sp:4},{name:'しんくう斬り',sp:8},{name:'ホーリーエッジ',sp:19},{name:'ライデイン',sp:30},{name:'バギクロス',sp:45},{name:'ギガデイン',sp:62},{name:'バギガード+',sp:75}]},
+ {name:'バギ&デイン3', techniques:[{name:'バギクロス',sp:7},{name:'ギガデイン',sp:15},{name:'ふうじん斬り',sp:27},{name:'ホーリーラッシュ',sp:39},{name:'ジゴデイン',sp:64},{name:'バギムーチョ',sp:90},{name:'バギガード+',sp:95},{name:'デインガード+',sp:100}]},
+ {name:'バギ&ドルマ', techniques:[{name:'バギ',sp:3},{name:'ドルマ',sp:10},{name:'バギマ',sp:17},{name:'しんくう斬り',sp:26},{name:'ダークスパイク',sp:35},{name:'ドルクマ',sp:50}]},
+ {name:'バギ&ドルマ2', techniques:[{name:'バギマ',sp:4},{name:'しんくう斬り',sp:12},{name:'ダークスパイク',sp:21},{name:'ドルクマ',sp:32},{name:'バギクロス',sp:47},{name:'ドルモーア',sp:62},{name:'バギガード+',sp:75}]},
+ {name:'バギ&ドルマ3', techniques:[{name:'バギクロス',sp:7},{name:'ドルモーア',sp:15},{name:'ふうじん斬り',sp:27},{name:'ダークマッシャー',sp:39},{name:'バギムーチョ',sp:64},{name:'ドルマドン',sp:90},{name:'バギガード+',sp:95},{name:'ドルマガード+',sp:100}]},
+ {name:'バギ&ギラ', techniques:[{name:'バギ',sp:3},{name:'ギラ',sp:7},{name:'バギマ',sp:16},{name:'しんくう斬り',sp:27},{name:'いなずま斬り',sp:38},{name:'ベギラマ',sp:50}]},
+ {name:'バギ&ギラ2', techniques:[{name:'バギマ',sp:5},{name:'しんくう斬り',sp:10},{name:'いなずま斬り',sp:21},{name:'ベギラマ',sp:32},{name:'バギクロス',sp:47},{name:'ベギラゴン',sp:62},{name:'バギガード+',sp:75}]},
+ {name:'バギ&ギラ3', techniques:[{name:'バギクロス',sp:7},{name:'ベギラゴン',sp:15},{name:'ふうじん斬り',sp:27},{name:'らいじん斬り',sp:39},{name:'バギムーチョ',sp:64},{name:'ギラグレイド',sp:90},{name:'バギガード+',sp:95},{name:'ギラガード+',sp:100}]},
+ {name:'ヒャド&デイン', techniques:[{name:'ヒャド',sp:3},{name:'デイン',sp:8},{name:'ひょうけつ斬り',sp:16},{name:'ホーリーエッジ',sp:24},{name:'ライデイン',sp:36},{name:'ヒャダルコ',sp:50}]},
+ {name:'ヒャド&デイン2', techniques:[{name:'ひょうけつ斬り',sp:4},{name:'ホーリーエッジ',sp:8},{name:'ライデイン',sp:19},{name:'ヒャダルコ',sp:30},{name:'マヒャド',sp:45},{name:'ギガデイン',sp:60},{name:'ヒャドガード+',sp:75}]},
+ {name:'ヒャド&デイン3', techniques:[{name:'マヒャド',sp:7},{name:'ギガデイン',sp:15},{name:'ブリザーラッシュ',sp:27},{name:'ホーリーラッシュ',sp:39},{name:'マヒャデドス',sp:64},{name:'ジゴデイン',sp:90},{name:'ヒャドガード+',sp:95},{name:'デインガード+',sp:100}]},
+ {name:'ヒャド&ドルマ', techniques:[{name:'ヒャド',sp:3},{name:'ひょうけつ斬り',sp:6},{name:'ドルマ',sp:14},{name:'ダークスパイク',sp:24},{name:'ドルクマ',sp:37},{name:'ヒャダルコ',sp:50}]},
+ {name:'ヒャド&ドルマ2', techniques:[{name:'ひょうけつ斬り',sp:5},{name:'ダークスパイク',sp:10},{name:'ドルクマ',sp:21},{name:'ヒャダルコ',sp:32},{name:'マヒャド',sp:32},{name:'ドルモーア',sp:62},{name:'ヒャドガード+',sp:75}]},
+ {name:'ヒャド&ドルマ3', techniques:[{name:'マヒャド',sp:7},{name:'ドルモーア',sp:15},{name:'ブリザーラッシュ',sp:27},{name:'ダークマッシャー',sp:39},{name:'マヒャデドス',sp:64},{name:'ドルマドン',sp:90},{name:'ヒャドガード+',sp:95},{name:'ドルマガード+',sp:100}]},
+ {name:'ヒャド&ギラ', techniques:[{name:'ヒャド',sp:3},{name:'ギラ',sp:8},{name:'ひょうけつ斬り',sp:16},{name:'いなずま斬り',sp:24},{name:'ベギラマ',sp:36},{name:'ヒャダルコ',sp:50}]},
+ {name:'ヒャド&ギラ2', techniques:[{name:'ひょうけつ斬り',sp:4},{name:'いなずま斬り',sp:8},{name:'ベギラマ',sp:19},{name:'ヒャダルコ',sp:30},{name:'マヒャド',sp:45},{name:'ベギラゴン',sp:60},{name:'ヒャドガード+',sp:75}]},
+ {name:'ヒャド&ギラ3', techniques:[{name:'マヒャド',sp:7},{name:'ベギラゴン',sp:15},{name:'ブリザーラッシュ',sp:27},{name:'らいじん斬り',sp:39},{name:'マヒャデドス',sp:64},{name:'ギラグレイド',sp:90},{name:'ヒャドガード+',sp:95},{name:'ギラガード+',sp:100}]},
+ {name:'ギラ&デイン', techniques:[{name:'ギラ',sp:3},{name:'いなずま斬り',sp:8},{name:'デイン',sp:17},{name:'ホーリーエッジ',sp:26},{name:'ベギラマ',sp:38},{name:'ライデイン',sp:50}]},
+ {name:'ギラ&デイン2', techniques:[{name:'いなずま斬り',sp:4},{name:'ホーリーエッジ',sp:9},{name:'ベギラマ',sp:19},{name:'ライデイン',sp:29},{name:'ベギラゴン',sp:43},{name:'ギガデイン',sp:57},{name:'ギラガード+',sp:75}]},
+ {name:'ギラ&デイン3', techniques:[{name:'ベギラゴン',sp:9},{name:'ギガデイン',sp:18},{name:'らいじん斬り',sp:29},{name:'ホーリーラッシュ',sp:40},{name:'ギラグレイド',sp:65},{name:'ジゴデイン',sp:90},{name:'ギラガード+',sp:95},{name:'デインガード+',sp:100}]},
+ {name:'ギラ&ドルマ', techniques:[{name:'ギラ',sp:2},{name:'ドルマ',sp:6},{name:'いなずま斬り',sp:14},{name:'ダークスパイク',sp:22},{name:'ドルクマ',sp:36},{name:'ベギラマ',sp:50}]},
+ {name:'ギラ&ドルマ2', techniques:[{name:'いなずま斬り',sp:5},{name:'ダークスパイク',sp:10},{name:'ドルクマ',sp:20},{name:'ベギラマ',sp:30},{name:'ドルモーア',sp:44},{name:'ベギラゴン',sp:59},{name:'ギラガード+',sp:75}]},
+ {name:'ギラ&ドルマ3', techniques:[{name:'ベギラゴン',sp:8},{name:'ドルモーア',sp:16},{name:'らいじん斬り',sp:28},{name:'ダークマッシャー',sp:40},{name:'ギラグレイド',sp:65},{name:'ドルマドン',sp:90},{name:'ギラガード+',sp:95},{name:'ドルマガード+',sp:100}]},
+ {name:'火炎', techniques:[{name:'メラ',sp:3},{name:'火の息',sp:7},{name:'火炎斬り',sp:14},{name:'火炎の息',sp:27},{name:'メラミ',sp:40},{name:'息をすいこむ',sp:50}]},
+ {name:'火炎2', techniques:[{name:'火炎の息',sp:4},{name:'火炎斬り',sp:8},{name:'メラミ',sp:19},{name:'息をすいこむ',sp:30},{name:'はげしい炎',sp:45},{name:'メラゾーマ',sp:60},{name:'斬撃ふうじガード+',sp:75}]},
+ {name:'火炎3', techniques:[{name:'息をすいこむ',sp:7},{name:'はげしい炎',sp:15},{name:'れんごく斬り',sp:27},{name:'メラゾーマ',sp:39},{name:'しゃくねつ',sp:64},{name:'メラガイアー',sp:90},{name:'体技ふうじガード+',sp:95},{name:'炎ブレスガード+',sp:100}]},
+ {name:'吹雪', techniques:[{name:'つめたい息',sp:3},{name:'ヒャド',sp:7},{name:'こおりの息',sp:14},{name:'ひょうけつ斬り',sp:27},{name:'ヒャダルコ',sp:40},{name:'息をすいこむ',sp:50}]},
+ {name:'吹雪2', techniques:[{name:'こおりの息',sp:4},{name:'ひょうけつ斬り',sp:8},{name:'ヒャダルコ',sp:19},{name:'息をすいこむ',sp:30},{name:'こごえる吹雪',sp:45},{name:'マヒャド',sp:60},{name:'体技ふうじガード+',sp:75}]},
+ {name:'吹雪3', techniques:[{name:'息をすいこむ',sp:7},{name:'こごえる吹雪',sp:15},{name:'ブリザーラッシュ',sp:27},{name:'マヒャド',sp:39},{name:'かがやく息',sp:64},{name:'マヒャデドス',sp:90},{name:'斬撃ふうじガード+',sp:95},{name:'吹雪ブレスガード+',sp:100}]},
+ {name:'ブレス', techniques:[{name:'火の息',sp:5},{name:'つめたい息',sp:10},{name:'火炎の息',sp:18},{name:'こおりの息',sp:26},{name:'全てをすいこむ',sp:38},{name:'息をすいこむ',sp:50}]},
+ {name:'ブレス2', techniques:[{name:'火炎の息',sp:7},{name:'こおりの息',sp:14},{name:'全てをすいこむ',sp:24},{name:'息をすいこむ',sp:34},{name:'はげしい炎',sp:47},{name:'こごえる吹雪',sp:60},{name:'ダウンガード+',sp:75}]},
+ {name:'ブレス3', techniques:[{name:'全てをすいこむ',sp:6},{name:'息をすいこむ',sp:12},{name:'はげしい炎',sp:22},{name:'こごえる吹雪',sp:32},{name:'しゃくねつ',sp:44},{name:'かがやく息',sp:56},{name:'炎ブレスガード+',sp:76},{name:'吹雪ブレスガード+',sp:100}]},
+ {name:'ふうえんの剣技', techniques:[{name:'火炎斬り',sp:8},{name:'しんくう斬り',sp:16},{name:'れっぱ斬り',sp:26},{name:'ドラゴン斬り',sp:38},{name:'れんごく斬り',sp:50},{name:'ふうじん斬り',sp:65},{name:'ばくれん斬り',sp:80},{name:'ばくれつけん',sp:100}]},
+ {name:'ふうらいの剣技', techniques:[{name:'しんくう斬り',sp:8},{name:'ダークスパイク',sp:16},{name:'いなずま斬り',sp:26},{name:'しっぷうづき',sp:38},{name:'ふうじん斬り',sp:50},{name:'ダークマッシャー',sp:65},{name:'らいじん斬り',sp:80},{name:'ミラクルソード',sp:100}]},
+ {name:'ばくひょうの剣技', techniques:[{name:'ひょうけつ斬り',sp:8},{name:'ホーリーエッジ',sp:16},{name:'れっぱ斬り',sp:26},{name:'メタル斬り',sp:38},{name:'ブリザーラッシュ',sp:50},{name:'ホーリーラッシュ',sp:65},{name:'ばくれん斬り',sp:80},{name:'ばくれつけん',sp:100}]},
+ {name:'びゃくやの剣技', techniques:[{name:'ひょうけつ斬り',sp:8},{name:'ホーリーエッジ',sp:16},{name:'ダークスパイク',sp:26},{name:'聖魔斬',sp:38},{name:'ブリザーラッシュ',sp:50},{name:'ホーリーラッシュ',sp:65},{name:'ダークマッシャー',sp:80},{name:'ミラクルソード',sp:100}]},
+ {name:'レッドファイター', techniques:[{name:'メラ',sp:4},{name:'かぶとわり',sp:13},{name:'スライム斬り',sp:23},{name:'たいあたり',sp:34},{name:'メラミ',sp:47},{name:'キアリク',sp:57},{name:'れんごく斬り',sp:75},{name:'攻撃力ギャンブル',sp:100}]},
+ {name:'イエローファイター', techniques:[{name:'イオ',sp:10},{name:'まじゅう斬り',sp:18},{name:'ボミエアタック',sp:24},{name:'キアリー',sp:34},{name:'イオラ',sp:47},{name:'特攻',sp:62},{name:'ばくれん斬り',sp:80},{name:'HPギャンブル',sp:100}]},
+ {name:'グリーンファイター', techniques:[{name:'バギ',sp:5},{name:'みかわしきゃく',sp:16},{name:'あくま斬り',sp:26},{name:'かまいたち',sp:35},{name:'バギマ',sp:47},{name:'しっぷうづき',sp:62},{name:'ふうじん斬り',sp:80},{name:'守備力ギャンブル',sp:100}]},
+ {name:'ブルーファイター', techniques:[{name:'ヒャド',sp:7},{name:'しぜん斬り',sp:17},{name:'なめまわし',sp:24},{name:'ブレスクラッシュ',sp:34},{name:'ヒャダルコ',sp:34},{name:'めいそう',sp:63},{name:'ブリザーラッシュ',sp:80},{name:'すばやさギャンブル',sp:100}]},
+ {name:'ホワイトファイター', techniques:[{name:'デイン',sp:6},{name:'ぶっしつ斬り',sp:12},{name:'まぶしい光',sp:19},{name:'メダパニ斬り',sp:29},{name:'ライデイン',sp:45},{name:'フールシュート',sp:55},{name:'ホーリーラッシュ',sp:75},{name:'かしこさギャンブル',sp:100}]},
+ {name:'ブラックファイター', techniques:[{name:'ドルマ',sp:5},{name:'ゾンビ斬り',sp:11},{name:'マホトラ踊り',sp:17},{name:'キアラル',sp:27},{name:'ドルクマ',sp:45},{name:'だつりょく斬り',sp:55},{name:'ダークマッシャー',sp:75},{name:'MPギャンブル',sp:100}]},
+ {name:'HP回復', techniques:[{name:'ホイミ',sp:4},{name:'スカラ',sp:12},{name:'ベホイミ',sp:28},{name:'ザオラル',sp:42},{name:'リホイミ',sp:52},{name:'めいそう',sp:62},{name:'ベホイマ',sp:75},{name:'ザオリク',sp:100}]},
+ {name:'全体回復', techniques:[{name:'ホイミ',sp:4},{name:'キアリク',sp:12},{name:'スクルト',sp:20},{name:'ベホマラー',sp:30},{name:'光のはどう',sp:40},{name:'アモールの雨',sp:55},{name:'せいれいのうた',sp:75},{name:'ベホマズン',sp:100}]},
+ {name:'いじょう回復', techniques:[{name:'キアリー',sp:4},{name:'キアリク',sp:8},{name:'キアラル',sp:14},{name:'ザオラル',sp:30},{name:'アモールの雨',sp:44},{name:'光のはどう',sp:58},{name:'ザオリク',sp:80},{name:'いてつくはどう',sp:100}]},
+ {name:'サムライ', techniques:[{name:'もろば斬り',sp:7},{name:'あくま斬り',sp:13},{name:'すてみ',sp:19},{name:'バイキルト',sp:31},{name:'ゾンビ斬り',sp:40},{name:'めいそう',sp:52},{name:'バイシオン',sp:70},{name:'ダウンガード+',sp:100}]},
+ {name:'ぼうぎょ', techniques:[{name:'スカラ',sp:5},{name:'ホイミ',sp:11},{name:'まぶしい光',sp:17},{name:'スクルト',sp:27},{name:'だいぼうぎょ',sp:40},{name:'ベホイミ',sp:53},{name:'だつりょく斬り',sp:66},{name:'みがわり',sp:80},{name:'ルカニガード+',sp:100}]},
+ {name:'しんそく', techniques:[{name:'ピオラ',sp:5},{name:'ホイミ',sp:11},{name:'ボミエ',sp:17},{name:'みかわしきゃく',sp:25},{name:'すなけむり',sp:35},{name:'ピオラ',sp:47},{name:'しっぷうづき',sp:61},{name:'ラウンドゼロ',sp:85},{name:'ボミエガード+',sp:100}]},
+ {name:'MP回復', techniques:[{name:'マホトラ',sp:4},{name:'マホヘル',sp:10},{name:'マホヤル',sp:18},{name:'マホトム',sp:26},{name:'マフエル',sp:38},{name:'マホトーン',sp:52},{name:'マホヤズン',sp:70},{name:'マホトラガード+',sp:85},{name:'フールガード+',sp:100}]},
+ {name:'アッパー', techniques:[{name:'ピオラ',sp:4},{name:'ホイミ',sp:8},{name:'スカラ',sp:14},{name:'インテ',sp:22},{name:'バイキルト',sp:32},{name:'ピオリム',sp:42},{name:'スクルト',sp:54},{name:'インテラ',sp:76},{name:'バイシオン',sp:100}]},
+ {name:'ダウナー', techniques:[{name:'ダウン',sp:8},{name:'フール',sp:16},{name:'だつりょく斬り',sp:28},{name:'フールシュート',sp:40},{name:'ダウンオール',sp:55},{name:'マフール',sp:70},{name:'ダウンガード+',sp:85},{name:'フールガード+',sp:100}]},
+ {name:'ジャミング', techniques:[{name:'ボミエ',sp:6},{name:'ルカニ',sp:14},{name:'作戦ふうじ',sp:24},{name:'ボミエアタック',sp:34},{name:'ボミオス',sp:46},{name:'ルカナン',sp:58},{name:'ダモーレ',sp:68},{name:'ルカニガード+',sp:84},{name:'ボミエガード+',sp:100}]},
+ {name:'VS呪文', techniques:[{name:'マホトム',sp:5},{name:'マジックハック',sp:10},{name:'インテ',sp:18},{name:'フール',sp:26},{name:'マジックバリア',sp:38},{name:'フールシュート',sp:46},{name:'マホカンタ',sp:56},{name:'フールガード+',sp:67},{name:'マホトーンガード+',sp:75}]},
+ {name:'VS呪文2', techniques:[{name:'マホトーン',sp:5},{name:'マジックハック',sp:10},{name:'マジックバリア',sp:25},{name:'マホカンタ',sp:35},{name:'マフール',sp:49},{name:'インテラ',sp:65},{name:'くろいきり',sp:81},{name:'フールガード+',sp:90},{name:'マホトーンガード+',sp:100}]},
+ {name:'VSドラゴン', techniques:[{name:'ドラゴン斬り',sp:5},{name:'バーハ',sp:10},{name:'全てをすいこむ',sp:18},{name:'くちをふさぐ',sp:28},{name:'ブレスクラッシュ',sp:38},{name:'フバーハ',sp:50},{name:'ぎゃくふう',sp:64},{name:'炎ブレスガード+',sp:80},{name:'吹雪ブレスガード+',sp:100}]},
+ {name:'VSメタル', techniques:[{name:'ピオラ',sp:4},{name:'メタル斬り',sp:12},{name:'バイキルト',sp:20},{name:'マジックハック',sp:30},{name:'ピオリム',sp:40},{name:'魔神斬り',sp:50},{name:'すばやさ+30',sp:70},{name:'メタルハンター',sp:100}], bonuses:{SPD:30}},
+ {name:'ガード', techniques:[{name:'スカラ',sp:4},{name:'すなけむり',sp:8},{name:'バーハ',sp:16},{name:'スクルト',sp:26},{name:'フバーハ',sp:38},{name:'みがわり',sp:52},{name:'マジックバリア',sp:66},{name:'まもりのきり',sp:82},{name:'ルカニガード+',sp:100}]},
+ {name:'てっぺき', techniques:[{name:'スクルト',sp:4},{name:'全てをすいこむ',sp:9},{name:'だいぼうぎょ',sp:14},{name:'アストロン',sp:22},{name:'ぎゃくふう',sp:30},{name:'マホカンタ',sp:40},{name:'まもりのきり',sp:50},{name:'アタックカンタ',sp:75},{name:'ルカニガード+',sp:100}]},
+ {name:'ふういん', techniques:[{name:'ブレスクラッシュ',sp:5},{name:'ブレイクダンス',sp:11},{name:'マホトーン',sp:20},{name:'マジックハック',sp:30},{name:'会心ふうじ',sp:42},{name:'踊りふうじ',sp:55},{name:'くちをふさぐ',sp:69},{name:'体技ふうじ',sp:84},{name:'斬撃ふうじ',sp:100}]},
+ {name:'さいみん', techniques:[{name:'ラリホー',sp:6},{name:'マヌーサ',sp:12},{name:'メダパニ',sp:16},{name:'まどいの息',sp:20},{name:'なめまわし',sp:24},{name:'ラリホーマ',sp:34},{name:'メダパーニャ',sp:44},{name:'こんらんガード+',sp:72},{name:'ねむりガード+',sp:100}]},
+ {name:'どくが', techniques:[{name:'どく攻撃',sp:6},{name:'どくの息',sp:12},{name:'マヒ攻撃',sp:18},{name:'やけつく息',sp:26},{name:'もうどくの息',sp:38},{name:'もうどく斬り',sp:50},{name:'どくガード+',sp:75},{name:'マヒガード+',sp:100}]},
+ {name:'ホラー', techniques:[{name:'ハートブレイク',sp:4},{name:'メダパニ',sp:8},{name:'なめまわし',sp:14},{name:'まどいの息',sp:22},{name:'メダパニ斬り',sp:30},{name:'みなごろし',sp:42},{name:'メダパーニャ',sp:56},{name:'マインドガード+',sp:76},{name:'こんらんガード+',sp:100}]},
+ {name:'ため息', techniques:[{name:'どくの息',sp:5},{name:'あまい息',sp:12},{name:'全てをすいこむ',sp:22},{name:'まどいの息',sp:34},{name:'ぎゃくふう',sp:46},{name:'やけつく息',sp:63},{name:'もうどくの息',sp:80},{name:'どくガード+',sp:100}]},
+ {name:'ふういんの技', techniques:[{name:'ボミエアタック',sp:10},{name:'だつりょく斬り',sp:20},{name:'フールシュート',sp:30},{name:'斬撃ふうじ',sp:40},{name:'ブレスクラッシュ',sp:50},{name:'ブレイクダンス',sp:60},{name:'マヌーサ斬り',sp:75},{name:'体技ふうじ',sp:100}]},
+ {name:'レンジャー', techniques:[{name:'ハートブレイク',sp:4},{name:'ボミエアタック',sp:11},{name:'どく攻撃',sp:19},{name:'メダパニ斬り',sp:29},{name:'マヌーサ斬り',sp:39},{name:'みかわしきゃく',sp:51},{name:'マヒ攻撃',sp:63},{name:'もうどく斬り',sp:80},{name:'ぎゃくふう',sp:100}]},
+ {name:'アサシン', techniques:[{name:'ねむり攻撃',sp:10},{name:'マヒ攻撃',sp:20},{name:'あくま斬り',sp:30},{name:'まぶしい光',sp:40},{name:'メダパニ斬り',sp:50},{name:'ゾンビ斬り',sp:60},{name:'みなごろし',sp:70},{name:'アサシンアタック',sp:85},{name:'ザキガード+',sp:100}]},
+ {name:'ハンター', techniques:[{name:'ねむり攻撃',sp:10},{name:'ゴールドアタック',sp:20},{name:'ぬすっと斬り',sp:30},{name:'メタル斬り',sp:40},{name:'ドラゴン斬り',sp:50},{name:'すてみ',sp:60},{name:'スライム斬り',sp:80},{name:'聖魔斬',sp:100}]},
+ {name:'バウンティハンター', techniques:[{name:'ぬすっと斬り',sp:5},{name:'ぶっしつ斬り',sp:10},{name:'ゴールドアタック',sp:20},{name:'しっぷうづき',sp:30},{name:'メタル斬り',sp:45},{name:'マヒ攻撃',sp:60},{name:'アサシンアタック',sp:75},{name:'メタルハンター',sp:100}]},
+ {name:'神聖', techniques:[{name:'ミラクルソード',sp:4},{name:'ベホマラー',sp:8},{name:'ライデイン',sp:16},{name:'光のはどう',sp:24},{name:'リホイミ',sp:36},{name:'リザオラル',sp:48},{name:'ベホマズン',sp:64},{name:'ギガデイン',sp:80},{name:'デインガード+',sp:100}]},
+ {name:'たたり', techniques:[{name:'もろば斬り',sp:5},{name:'ベタン',sp:10},{name:'やみのはどう',sp:17},{name:'ザキ',sp:25},{name:'みなごろし',sp:35},{name:'ザラキ',sp:47},{name:'ベタドロン',sp:60},{name:'ドルマガード+',sp:80},{name:'ザキガード+',sp:100}]},
+ {name:'じごく', techniques:[{name:'メダパニ',sp:4},{name:'発火',sp:10},{name:'ベタン',sp:16},{name:'みなごろし',sp:22},{name:'アサシンアタック',sp:32},{name:'ザキ',sp:42},{name:'聖魔斬',sp:56},{name:'おにび',sp:70},{name:'マダンテ',sp:100}]},
+ {name:'あんこく', techniques:[{name:'つめたい息',sp:8},{name:'ドルマ',sp:16},{name:'ゾンビ斬り',sp:24},{name:'こおりの息',sp:32},{name:'ドルクマ',sp:44},{name:'くろいきり',sp:56},{name:'やみのはどう',sp:76},{name:'ドルモーア',sp:100}]},
+ {name:'ダンサー', techniques:[{name:'みかわしきゃく',sp:4},{name:'ふしぎな踊り',sp:12},{name:'メダパニダンス',sp:22},{name:'マホトラ踊り',sp:32},{name:'さそう踊り',sp:42},{name:'踊りふうじ',sp:52},{name:'ハッスルダンス',sp:67},{name:'死の踊り',sp:82},{name:'メガザルダンス',sp:100}]},
+ {name:'ダイナマイト', techniques:[{name:'いわなげ',sp:4},{name:'れっぱ斬り',sp:10},{name:'メガンテ',sp:18},{name:'じひびき',sp:31},{name:'メガザル',sp:47},{name:'ばくれん斬り',sp:65},{name:'がんせきおとし',sp:85},{name:'ベタンガード+',sp:100}]},
+ {name:'あらくれ', techniques:[{name:'すなけむり',sp:10},{name:'たいあたり',sp:20},{name:'全てをすいこむ',sp:30},{name:'さそう踊り',sp:40},{name:'おたけび',sp:50},{name:'ハッスルダンス',sp:65},{name:'特攻',sp:75},{name:'アタックカンタ',sp:100}]},
+ {name:'バーサーカー', techniques:[{name:'もろば斬り',sp:6},{name:'たいあたり',sp:13},{name:'すてみ',sp:20},{name:'特攻',sp:28},{name:'みなごろし',sp:36},{name:'魔神斬り',sp:50},{name:'メガザルダンス',sp:80},{name:'ダウンガード+',sp:100}]},
+ {name:'じこぎせい', techniques:[{name:'もろば斬り',sp:10},{name:'たいあたり',sp:18},{name:'全てをすいこむ',sp:26},{name:'すてみ',sp:35},{name:'特攻',sp:44},{name:'みがわり',sp:53},{name:'メガンテ',sp:65},{name:'メガザルダンス',sp:80},{name:'メガザル',sp:100}]},
+ {name:'死神', techniques:[{name:'かぶとわり',sp:3},{name:'あくま斬り',sp:8},{name:'つめたい息',sp:17},{name:'ザキ',sp:26},{name:'こおりの息',sp:38},{name:'アサシンアタック',sp:53},{name:'死の踊り',sp:68},{name:'やみのはどう',sp:84},{name:'ザラキ',sp:100}]},
+ {name:'ナイトメア', techniques:[{name:'マホトラ',sp:4},{name:'ねむり攻撃',sp:10},{name:'あまい息',sp:16},{name:'ぶきみな光',sp:26},{name:'死の踊り',sp:40},{name:'やみのはどう',sp:50},{name:'ねむりガード+',sp:75},{name:'マホトラガード+',sp:100}]},
+ {name:'コールドスリープ', techniques:[{name:'ラリホー',sp:4},{name:'つめたい息',sp:12},{name:'ねむり攻撃',sp:22},{name:'ザキ',sp:34},{name:'こおりの息',sp:44},{name:'ラリホーマ',sp:56},{name:'ねむりガード+',sp:78},{name:'息ふうじガード+',sp:100}]},
+ {name:'ゆうき', techniques:[{name:'ライデイン',sp:5},{name:'ベホマラー',sp:10},{name:'リホイミ',sp:20},{name:'ギガデイン',sp:30},{name:'ギガスラッシュ',sp:45},{name:'ベホマズン',sp:60},{name:'ギガブレイク',sp:80},{name:'デインガード+',sp:100}]},
+ {name:'みずげい', techniques:[{name:'ホイミ',sp:5},{name:'水しぶき',sp:10},{name:'さそう踊り',sp:15},{name:'ベホイミ',sp:23},{name:'まもりのきり',sp:33},{name:'てっぽう水',sp:45},{name:'アモールの雨',sp:60},{name:'せいれいのうた',sp:80},{name:'自動MP回復',sp:100}]},
+ {name:'バラエティ', techniques:[{name:'どくの息',sp:5},{name:'ふしぎな踊り',sp:12},{name:'だつりょく斬り',sp:20},{name:'メダパニダンス',sp:28},{name:'まどいの息',sp:39},{name:'ブレイクダンス',sp:52},{name:'会心ふうじ',sp:65},{name:'アモールの雨',sp:80},{name:'せいれいのうた',sp:100}]},
+ {name:'インスパイア', techniques:[{name:'マホトラ踊り',sp:4},{name:'ぶきみな光',sp:10},{name:'さそう踊り',sp:18},{name:'踊りふうじ',sp:28},{name:'くちをふさぐ',sp:40},{name:'なめまわし',sp:52},{name:'ハッスルダンス',sp:76},{name:'踊りふうじガード+',sp:100}]},
+ {name:'えんかい', techniques:[{name:'ボミエ',sp:6},{name:'もろば斬り',sp:12},{name:'ふしぎな踊り',sp:20},{name:'ボミオス',sp:31},{name:'フール',sp:42},{name:'ブレスクラッシュ',sp:55},{name:'ブレイクダンス',sp:70},{name:'フールシュート',sp:85},{name:'全てをすいこむ',sp:100}]},
+ {name:'スラフォース', techniques:[{name:'メラ',sp:2},{name:'ホイミ',sp:5},{name:'デイン',sp:15},{name:'たいあたり',sp:22},{name:'まぶしい光',sp:30},{name:'ダウン',sp:40},{name:'ベホイミ',sp:55},{name:'マホヤル',sp:75},{name:'自動HP回復',sp:100}]},
+ {name:'けもの道', techniques:[{name:'ハートブレイク',sp:3},{name:'すなけむり',sp:7},{name:'ドラゴン斬り',sp:13},{name:'たいあたり',sp:19},{name:'しっぷうづき',sp:27},{name:'なめまわし',sp:35},{name:'おたけび',sp:45},{name:'聖魔斬',sp:57},{name:'魔神斬り',sp:75}]},
+ {name:'アンデッド', techniques:[{name:'どく攻撃',sp:6},{name:'かぶとわり',sp:14},{name:'ねむり攻撃',sp:22},{name:'ボミエアタック',sp:32},{name:'あまい息',sp:45},{name:'もうどく斬り',sp:60},{name:'メガンテ',sp:80},{name:'ザキガード+',sp:100}]},
+ {name:'ようじゅつ', techniques:[{name:'マホトム',sp:4},{name:'ベタン',sp:10},{name:'ダモーレ',sp:16},{name:'マホトーン',sp:24},{name:'マジックハック',sp:36},{name:'ダウン',sp:53},{name:'ザキ',sp:70},{name:'マジックバリア',sp:85},{name:'リバース',sp:100}]},
+ {name:'ドラゴンスピリッツ', techniques:[{name:'火の息',sp:5},{name:'つめたい息',sp:10},{name:'すなけむり',sp:17},{name:'おたけび',sp:25},{name:'いわなげ',sp:38},{name:'発火',sp:51},{name:'かまいたち',sp:64},{name:'こおりの息',sp:82},{name:'火炎の息',sp:100}]},
+ {name:'フェザーウインド', techniques:[{name:'ピオラ',sp:4},{name:'かまいたち',sp:8},{name:'ピオリム',sp:18},{name:'バーハ',sp:30},{name:'すなけむり',sp:38},{name:'さみだれ斬り',sp:53},{name:'フバーハ',sp:70},{name:'ぎゃくふう',sp:80},{name:'しんくうは',sp:100}]},
+ {name:'エコロジー', techniques:[{name:'キアリー',sp:4},{name:'キアリク',sp:14},{name:'ベホイミ',sp:22},{name:'キアラル',sp:30},{name:'マホヤル',sp:42},{name:'ふしぎな踊り',sp:54},{name:'せいれいのうた',sp:64},{name:'マホトラ踊り',sp:84},{name:'ミラクルソード',sp:100}]},
+ {name:'むしのしらせ', techniques:[{name:'スカラ',sp:5},{name:'ラリホー',sp:10},{name:'ハートブレイク',sp:15},{name:'ねむり攻撃',sp:25},{name:'マヒ攻撃',sp:35},{name:'しぜん斬り',sp:50},{name:'だいぼうぎょ',sp:65},{name:'メダパニダンス',sp:80},{name:'ハッスルダンス',sp:100}]},
+ {name:'いしあたま', techniques:[{name:'かぶとわり',sp:7},{name:'メタル斬り',sp:14},{name:'魔神斬り',sp:24},{name:'スクルト',sp:34},{name:'マホカンタ',sp:46},{name:'ぶっしつ斬り',sp:61},{name:'メガンテ',sp:76},{name:'メガザル',sp:100}]},
+ {name:'スペディオ', techniques:[{name:'デイン',sp:5},{name:'バイキルト',sp:11},{name:'いなずま斬り',sp:18},{name:'ほうでん',sp:28},{name:'ライデイン',sp:40},{name:'ダウン',sp:48},{name:'いなずま',sp:60},{name:'自動HP回復',sp:75}]},
+ {name:'スペディオ2', techniques:[{name:'ライデイン',sp:5},{name:'バイシオン',sp:15},{name:'いなずま',sp:23},{name:'らいじん斬り',sp:33},{name:'ジゴスパーク',sp:45},{name:'ギガデイン',sp:60},{name:'ダウンオール',sp:70},{name:'【特殊】どく攻撃',sp:85},{name:'マヌーサガード+',sp:100}]},
+ {name:'ガルハート', techniques:[{name:'メラ',sp:5},{name:'ラリホー',sp:11},{name:'火炎斬り',sp:19},{name:'メラミ',sp:28},{name:'発火',sp:38},{name:'マヌーサ',sp:48},{name:'おにび',sp:60},{name:'自動MP回復',sp:75}]},
+ {name:'ガルハート2', techniques:[{name:'メラミ',sp:5},{name:'マヌーサ',sp:10},{name:'れんごく斬り',sp:18},{name:'メラゾーマ',sp:30},{name:'おにび',sp:42},{name:'火炎竜',sp:58},{name:'ラリホーマ',sp:70},{name:'【特殊】こんらん攻撃',sp:85},{name:'踊りふうじガード+',sp:100}]},
+ {name:'ディアノーグ', techniques:[{name:'ヒャド',sp:5},{name:'ベホイミ',sp:13},{name:'水しぶき',sp:18},{name:'ひょうけつ斬り',sp:23},{name:'ヒャダルコ',sp:33},{name:'ザオラル',sp:48},{name:'てっぽう水',sp:60},{name:'メタルハンター',sp:75}]},
+ {name:'ディアノーグ2', techniques:[{name:'ヒャダルコ',sp:5},{name:'ベホイマ',sp:15},{name:'てっぽう水',sp:23},{name:'ブリザーラッシュ',sp:33},{name:'マヒャド',sp:45},{name:'つなみ',sp:55},{name:'ザオリク',sp:70},{name:'【特殊】マヒ攻撃',sp:85},{name:'マヒガード+',sp:100}]},
+ {name:'グラブゾン', techniques:[{name:'イオ',sp:7},{name:'いわなげ',sp:12},{name:'スカラ',sp:18},{name:'れっぱ斬り',sp:26},{name:'イオラ',sp:38},{name:'ルカニ',sp:48},{name:'じひびき',sp:60},{name:'全ての武器装備',sp:75}]},
+ {name:'グラブゾン2', techniques:[{name:'イオラ',sp:8},{name:'スクルト',sp:16},{name:'じひびき',sp:24},{name:'ばくれん斬り',sp:33},{name:'がんせきおとし',sp:43},{name:'ルカナン',sp:55},{name:'イオナズン',sp:70},{name:'【特殊】ねむり攻撃',sp:85},{name:'マインドガード+',sp:100}]},
+ {name:'JOKER', techniques:[{name:'火炎竜',sp:12},{name:'つなみ',sp:24},{name:'斬撃ふうじ',sp:32},{name:'がんせきおとし',sp:44},{name:'マヒガード+',sp:54},{name:'ジゴスパーク',sp:66},{name:'ハッスルダンス',sp:74},{name:'トルネード',sp:86},{name:'ベタドロン',sp:100}]},
+ {name:'竜王', techniques:[{name:'マホトーン',sp:4},{name:'ベホイマ',sp:9},{name:'こごえる吹雪',sp:19},{name:'はげしい炎',sp:29},{name:'ぶきみな光',sp:44},{name:'やみのはどう',sp:60},{name:'かがやく息',sp:80},{name:'しゃくねつ',sp:100}]},
+ {name:'竜神王', techniques:[{name:'ライデイン',sp:4},{name:'マジックバリア',sp:8},{name:'かがやく息',sp:15},{name:'ギガデイン',sp:23},{name:'光のはどう',sp:33},{name:'しゃくねつ',sp:45},{name:'マダンテ',sp:70},{name:'ギガブレイク',sp:100}]},
+ {name:'レオパルド', techniques:[{name:'こおりの息',sp:10},{name:'ザキ',sp:20},{name:'会心ふうじ',sp:30},{name:'こごえる吹雪',sp:40},{name:'マジックハック',sp:55},{name:'聖魔斬',sp:70},{name:'ザラキ',sp:85},{name:'かがやく息',sp:100}]},
+ {name:'ドルマゲス', techniques:[{name:'ルカナン',sp:4},{name:'おたけび',sp:9},{name:'まどいの息',sp:14},{name:'マホカンタ',sp:24},{name:'いてつくはどう',sp:34},{name:'バギクロス',sp:46},{name:'マヒャド',sp:58},{name:'メガンテ',sp:70},{name:'ダウンオール',sp:100}]},
+ {name:'プチソーン', techniques:[{name:'マホトラ',sp:5},{name:'マフール',sp:10},{name:'ラリホー',sp:18},{name:'アストロン',sp:30},{name:'ぶきみな光',sp:40},{name:'こごえる吹雪',sp:50},{name:'バギクロス',sp:65},{name:'マヒャド',sp:80},{name:'死の踊り',sp:100}]},
+ {name:'ラプソーン', techniques:[{name:'マヌーサ',sp:4},{name:'あまい息',sp:8},{name:'ぶきみな光',sp:12},{name:'ダークマッシャー',sp:17},{name:'かがやく息',sp:28},{name:'いてつくはどう',sp:44},{name:'ドルマドン',sp:64},{name:'イオグランデ',sp:84},{name:'てんしのきまぐれ',sp:100}]},
+ {name:'エスターク', techniques:[{name:'もろば斬り',sp:5},{name:'さみだれ斬り',sp:11},{name:'ぶきみな光',sp:19},{name:'マヒャド',sp:31},{name:'ドルモーア',sp:43},{name:'てんしのきまぐれ',sp:53},{name:'アサシンアタック',sp:68},{name:'やみのはどう',sp:80},{name:'いてつくはどう',sp:100}]},
+ {name:'ミルドラース', techniques:[{name:'全てをすいこむ',sp:5},{name:'インテラ',sp:10},{name:'ぶきみな光',sp:15},{name:'息をすいこむ',sp:20},{name:'はげしい炎',sp:35},{name:'メラゾーマ',sp:50},{name:'イオナズン',sp:65},{name:'しゃくねつ',sp:80},{name:'いてつくはどう',sp:100}]},
+ {name:'デスタムーア', techniques:[{name:'まぶしい光',sp:5},{name:'もうどくの息',sp:10},{name:'やけつく息',sp:20},{name:'めいそう',sp:30},{name:'はげしい炎',sp:40},{name:'イオナズン',sp:55},{name:'ドルモーア',sp:70},{name:'いてつくはどう',sp:100}]},
+ {name:'キャプテン・クロウ', techniques:[{name:'ゴールドアタック',sp:4},{name:'ぬすっと斬り',sp:8},{name:'マヌーサ斬り',sp:13},{name:'さみだれ斬り',sp:23},{name:'作戦ふうじ',sp:35},{name:'ギガスラッシュ',sp:55},{name:'ギガブレイク',sp:85},{name:'全ての武器装備',sp:100}]},
+ {name:'キング', techniques:[{name:'会心ふうじ',sp:10},{name:'メダパーニャ',sp:20},{name:'アタックカンタ',sp:32},{name:'メガンテ',sp:42},{name:'バイシオン',sp:55},{name:'ダウンオール',sp:70},{name:'メガザル',sp:85},{name:'体技ふうじガード+',sp:100}]},
+ {name:'エース', techniques:[{name:'ヒャダルコ',sp:5},{name:'イオラ',sp:10},{name:'まぶしい光',sp:20},{name:'いてつくはどう',sp:30},{name:'マヒャド',sp:40},{name:'イオナズン',sp:50},{name:'ギガスラッシュ',sp:70},{name:'マダンテ',sp:100}]},
+ {name:'クィーン', techniques:[{name:'ホイミ',sp:4},{name:'ザオラル',sp:12},{name:'ベホイミ',sp:20},{name:'ベホマラー',sp:29},{name:'光のはどう',sp:44},{name:'リホイミ',sp:58},{name:'ベホイマ',sp:68},{name:'ザオリク',sp:80},{name:'ベホマズン',sp:100}]},
+ {name:'ジャック', techniques:[{name:'かぶとわり',sp:8},{name:'マヌーサ斬り',sp:13},{name:'魔神斬り',sp:18},{name:'さみだれ斬り',sp:28},{name:'アサシンアタック',sp:38},{name:'ギガスラッシュ',sp:53},{name:'ギガブレイク',sp:75},{name:'マヌーサガード+',sp:100}]},
+ {name:'ガルマッゾ', techniques:[{name:'おたけび',sp:10},{name:'アストロン',sp:16},{name:'めいそう',sp:26},{name:'やみのはどう',sp:40},{name:'ドルマドン',sp:54},{name:'ボミエガード+',sp:64},{name:'息ふうじガード+',sp:74},{name:'ダウンオール',sp:86},{name:'ジゴスパーク',sp:100}]},
+ {name:'あんこくの魔神', techniques:[{name:'スカラ',sp:5},{name:'しっぷうづき',sp:10},{name:'じひびき',sp:20},{name:'マフエル',sp:34},{name:'てんしのきまぐれ',sp:50},{name:'バーハ',sp:60},{name:'がんせきおとし',sp:72},{name:'ベタン',sp:78},{name:'ギガスラッシュ',sp:100}]},
+ {name:'やまたのおろち', techniques:[{name:'火の息',sp:2},{name:'くちをふさぐ',sp:10},{name:'おたけび',sp:18},{name:'すなけむり',sp:27},{name:'火炎の息',sp:39},{name:'マホヘル',sp:49},{name:'てんしのきまぐれ',sp:63},{name:'ジゴスパーク',sp:80},{name:'しゃくねつ',sp:100}]},
+ {name:'マスタードラゴン', techniques:[{name:'はげしい炎',sp:8},{name:'こごえる吹雪',sp:13},{name:'めいそう',sp:18},{name:'しゃくねつ',sp:28},{name:'ベタドロン',sp:38},{name:'かがやく息',sp:53},{name:'じごくの踊り',sp:75},{name:'てんしのきまぐれ',sp:100}]},
+ {name:'ゾーマ', techniques:[{name:'斬撃ふうじ',sp:4},{name:'マヒャド',sp:9},{name:'ベホイマ',sp:19},{name:'こごえる吹雪',sp:29},{name:'いてつくはどう',sp:44},{name:'マヒャデドス',sp:60},{name:'かがやく息',sp:80},{name:'ビッグバン',sp:100}]},
+ {name:'デスソシスト', techniques:[{name:'インテ',sp:5},{name:'ベギラマ',sp:15},{name:'ベホイマ',sp:23},{name:'ベギラゴン',sp:33},{name:'ザラキ',sp:45},{name:'ギラグレイド',sp:60},{name:'ベタドロン',sp:70},{name:'ギラガード+',sp:85},{name:'ハックガード+',sp:100}]},
+ {name:'アサシンブロス', techniques:[{name:'みかわしきゃく',sp:5},{name:'しんくうは',sp:13},{name:'じひびき',sp:21},{name:'ザオリク',sp:33},{name:'がんせきおとし',sp:46},{name:'トルネード',sp:59},{name:'くろいきり',sp:73},{name:'ヒャドガード+',sp:88},{name:'自動MP回復',sp:100}]},
+ {name:'マリンデュエル', techniques:[{name:'スカラ',sp:8},{name:'しぜん斬り',sp:16},{name:'マホトラガード+',sp:31},{name:'ゾンビ斬り',sp:39},{name:'メダパーニャ',sp:50},{name:'マホヘル',sp:58},{name:'つなみ',sp:70},{name:'ばくれつけん',sp:85},{name:'ベタンガード+',sp:100}]},
+ {name:'ローズダンス', techniques:[{name:'マホトーン',sp:4},{name:'ベホイマ',sp:9},{name:'踊りふうじ',sp:19},{name:'マフエル',sp:29},{name:'ぶきみな光',sp:44},{name:'体技ふうじ',sp:60},{name:'死の踊り',sp:80},{name:'やみのはどう',sp:100}]},
+ {name:'じごくのマドンナ', techniques:[{name:'あくま斬り',sp:8},{name:'会心ふうじ',sp:16},{name:'ピオリム',sp:26},{name:'しんくうは',sp:36},{name:'マジックハック',sp:51},{name:'トルネード',sp:67},{name:'ザラキ',sp:85},{name:'ハックガード+',sp:100}]},
+ {name:'スラキャンサー', techniques:[{name:'マヌーサ',sp:6},{name:'スライム斬り',sp:11},{name:'ボミオス',sp:17},{name:'バーハ',sp:25},{name:'マホヘル',sp:35},{name:'どく攻撃',sp:49},{name:'ベホマラー',sp:67},{name:'てんしのきまぐれ',sp:78},{name:'グランドクロス',sp:100}]},
+ {name:'海王神', techniques:[{name:'てっぽう水',sp:5},{name:'リホイミ',sp:12},{name:'ぶっしつ斬り',sp:20},{name:'まじゅう斬り',sp:28},{name:'マヌーサ斬り',sp:36},{name:'ミラクルソード',sp:49},{name:'てんしのきまぐれ',sp:65},{name:'つなみ',sp:80},{name:'グランドクロス',sp:100}]},
+ {name:'神鳥レティス', techniques:[{name:'てんしのきまぐれ',sp:18},{name:'フバーハ',sp:26},{name:'ベホマラー',sp:31},{name:'リバース',sp:36},{name:'キアラル',sp:44},{name:'ベホマズン',sp:54},{name:'ベタンガード+',sp:69},{name:'メドローア',sp:89},{name:'MPバブル',sp:100}]},
+ {name:'ヘルクラウド', techniques:[{name:'かまいたち',sp:6},{name:'マホトラ',sp:10},{name:'バギクロス',sp:20},{name:'マヒガード+',sp:32},{name:'特攻',sp:42},{name:'てんしのきまぐれ',sp:57},{name:'マフール',sp:69},{name:'しんくうは',sp:82},{name:'バギムーチョ',sp:100}]},
+ {name:'タイラントワーム', techniques:[{name:'どくの息',sp:5},{name:'まじゅう斬り',sp:10},{name:'やけつく息',sp:18},{name:'ぶっしつ斬り',sp:26},{name:'もうどくの息',sp:38},{name:'もうどく斬り',sp:50},{name:'まどいの息',sp:65},{name:'ベタドロン',sp:85},{name:'てんしのきまぐれ',sp:100}]},
+ {name:'ウイングタイガー', techniques:[{name:'ラリホー',sp:5},{name:'おにび',sp:11},{name:'すなけむり',sp:20},{name:'しんくうは',sp:30},{name:'バイキルト',sp:44},{name:'アタックカンタ',sp:60},{name:'ダウンオール',sp:72},{name:'火炎竜',sp:87},{name:'てんしのきまぐれ',sp:100}]},
+ {name:'ブオーン', techniques:[{name:'おたけび',sp:4},{name:'じひびき',sp:9},{name:'しぜん斬り',sp:16},{name:'まじゅう斬り',sp:23},{name:'ベタン',sp:35},{name:'がんせきおとし',sp:50},{name:'ギガスラッシュ',sp:70},{name:'てんしのきまぐれ',sp:88},{name:'HPバブル',sp:100}]},
+ {name:'レティス', techniques:[{name:'ハックガード+',sp:18},{name:'インテ',sp:26},{name:'ベホイマ',sp:31},{name:'作戦ふうじ',sp:36},{name:'バーハ',sp:44},{name:'ベホマラー',sp:54},{name:'てんしのきまぐれ',sp:69},{name:'トルネード',sp:89},{name:'せんせいりつアップ',sp:100}]},
+ {name:'オセアーノン', techniques:[{name:'水しぶき',sp:5},{name:'スライム斬り',sp:11},{name:'まじゅう斬り',sp:17},{name:'てっぽう水',sp:27},{name:'作戦ふうじ',sp:35},{name:'マフエル',sp:49},{name:'つなみ',sp:65},{name:'てんしのきまぐれ',sp:80},{name:'くろいきり',sp:100}]},
+ {name:'サージタウス', techniques:[{name:'みかわしきゃく',sp:5},{name:'しぜん斬り',sp:11},{name:'ダモーレ',sp:19},{name:'メダパニ斬り',sp:31},{name:'しんくうは',sp:43},{name:'アサシンアタック',sp:58},{name:'体技ふうじ',sp:70},{name:'てんしのきまぐれ',sp:80},{name:'トルネード',sp:100}]},
+ {name:'闘神レオソード', techniques:[{name:'おたけび',sp:5},{name:'ルカナン',sp:11},{name:'聖魔斬',sp:19},{name:'めいそう',sp:29},{name:'自動MP回復',sp:41},{name:'マヒャデドス',sp:55},{name:'てんしのきまぐれ',sp:67},{name:'メラガイアー',sp:81},{name:'メドローア',sp:100}]},
+ {name:'オムド・ロレス', techniques:[{name:'ダモーレ',sp:5},{name:'リバース',sp:13},{name:'ベタン',sp:25},{name:'ラリホーマ',sp:33},{name:'てんしのきまぐれ',sp:42},{name:'アストロン',sp:50},{name:'ラウンドゼロ',sp:65},{name:'斬撃ふうじガード+',sp:85},{name:'ビッグバン',sp:100}]},
+ {name:'攻撃力アップ', techniques:[{name:'攻撃力+3',sp:4},{name:'最大HP+10',sp:8},{name:'攻撃力+3',sp:14},{name:'最大HP+10',sp:20},{name:'攻撃力+5',sp:29},{name:'最大HP+10',sp:38},{name:'攻撃力+5',sp:50}], bonuses:{HP:30,ATK:13}},
+ {name:'攻撃力アップ2', techniques:[{name:'攻撃力+5',sp:4},{name:'最大HP+10',sp:8},{name:'攻撃力+5',sp:14},{name:'最大HP+10',sp:20},{name:'攻撃力+5',sp:28},{name:'最大HP+10',sp:36},{name:'攻撃力+10',sp:48},{name:'最大HP+10',sp:60},{name:'攻撃力+10',sp:75}], bonuses:{HP:40,ATK:35}},
+ {name:'攻撃力アップ3', techniques:[{name:'攻撃力+10',sp:4},{name:'最大HP+10',sp:8},{name:'攻撃力+10',sp:13},{name:'最大HP+10',sp:18},{name:'攻撃力+10',sp:27},{name:'最大HP+20',sp:36},{name:'攻撃力+18',sp:48},{name:'最大HP+20',sp:60},{name:'攻撃力+18',sp:75},{name:'ダウンガード+',sp:100}], bonuses:{HP:60,ATK:66}},
+ {name:'守備力アップ', techniques:[{name:'守備力+5',sp:4},{name:'最大HP+10',sp:8},{name:'守備力+5',sp:14},{name:'最大HP+10',sp:20},{name:'守備力+10',sp:29},{name:'最大HP+10',sp:38},{name:'守備力+10',sp:50}], bonuses:{HP:30,DEF:30}},
+ {name:'守備力アップ2', techniques:[{name:'守備力+10',sp:4},{name:'最大HP+20',sp:8},{name:'守備力+10',sp:14},{name:'最大HP+20',sp:20},{name:'守備力+18',sp:28},{name:'最大HP+20',sp:36},{name:'守備力+18',sp:48},{name:'最大HP+20',sp:60},{name:'守備力+18',sp:75}], bonuses:{HP:80,DEF:74}},
+ {name:'守備力アップ3', techniques:[{name:'守備力+18',sp:4},{name:'最大HP+20',sp:8},{name:'守備力+18',sp:13},{name:'最大HP+20',sp:18},{name:'守備力+18',sp:27},{name:'最大HP+20',sp:36},{name:'守備力+18',sp:48},{name:'最大HP+20',sp:60},{name:'守備力+18',sp:75},{name:'ルカニガード+',sp:100}], bonuses:{HP:80,DEF:90}},
+ {name:'すばやさアップ', techniques:[{name:'すばやさ+5',sp:4},{name:'最大HP+10',sp:8},{name:'すばやさ+5',sp:14},{name:'最大HP+10',sp:20},{name:'すばやさ+10',sp:29},{name:'最大HP+10',sp:38},{name:'すばやさ+10',sp:50}], bonuses:{HP:30,SPD:30}},
+ {name:'すばやさアップ2', techniques:[{name:'すばやさ+10',sp:4},{name:'最大HP+20',sp:8},{name:'すばやさ+10',sp:14},{name:'最大HP+20',sp:20},{name:'すばやさ+18',sp:28},{name:'最大HP+20',sp:36},{name:'すばやさ+18',sp:48},{name:'最大HP+20',sp:60},{name:'すばやさ+18',sp:75}], bonuses:{HP:80,SPD:74}},
+ {name:'すばやさアップ3', techniques:[{name:'すばやさ+18',sp:4},{name:'最大HP+20',sp:8},{name:'すばやさ+18',sp:13},{name:'最大HP+20',sp:18},{name:'すばやさ+18',sp:27},{name:'最大HP+20',sp:36},{name:'すばやさ+18',sp:48},{name:'最大HP+20',sp:60},{name:'すばやさ+18',sp:75},{name:'ボミエガード+',sp:100}], bonuses:{HP:80,SPD:90}},
+ {name:'かしこさアップ', techniques:[{name:'かしこさ+5',sp:4},{name:'最大MP+10',sp:8},{name:'かしこさ+5',sp:14},{name:'最大MP+10',sp:20},{name:'かしこさ+10',sp:29},{name:'最大MP+10',sp:38},{name:'かしこさ+10',sp:50}], bonuses:{MP:30,INT:30}},
+ {name:'かしこさアップ2', techniques:[{name:'かしこさ+10',sp:4},{name:'最大MP+20',sp:8},{name:'かしこさ+10',sp:14},{name:'最大MP+20',sp:20},{name:'かしこさ+18',sp:28},{name:'最大MP+20',sp:36},{name:'かしこさ+18',sp:48},{name:'最大MP+20',sp:60},{name:'かしこさ+18',sp:75}], bonuses:{MP:80,INT:74}},
+ {name:'かしこさアップ3', techniques:[{name:'かしこさ+18',sp:4},{name:'最大MP+20',sp:8},{name:'かしこさ+18',sp:13},{name:'最大MP+20',sp:18},{name:'かしこさ+18',sp:27},{name:'最大MP+20',sp:36},{name:'かしこさ+18',sp:48},{name:'最大MP+20',sp:60},{name:'かしこさ+18',sp:75},{name:'フールガード+',sp:100}], bonuses:{MP:80,INT:90}},
+ {name:'メラガード', techniques:[{name:'かしこさ+5',sp:4},{name:'最大HP+10',sp:9},{name:'かしこさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'メラガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大HP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:20,MP:10,INT:15}},
+ {name:'イオガード', techniques:[{name:'かしこさ+5',sp:4},{name:'攻撃力+10',sp:9},{name:'かしこさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'イオガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{MP:20,ATK:10,INT:15}},
+ {name:'バギガード', techniques:[{name:'かしこさ+5',sp:4},{name:'すばやさ+5',sp:9},{name:'かしこさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'バギガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{MP:20,SPD:5,INT:15}},
+ {name:'ヒャドガード', techniques:[{name:'かしこさ+5',sp:4},{name:'守備力+5',sp:9},{name:'かしこさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'ヒャドガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{MP:20,DEF:5,INT:15}},
+ {name:'デインガード', techniques:[{name:'かしこさ+5',sp:4},{name:'最大MP+10',sp:9},{name:'かしこさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'デインガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{MP:30,INT:15}},
+ {name:'ドルマガード', techniques:[{name:'かしこさ+5',sp:4},{name:'最大MP+10',sp:9},{name:'かしこさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'ドルマガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{MP:30,INT:15}},
+ {name:'ギラガード', techniques:[{name:'かしこさ+5',sp:4},{name:'最大HP+10',sp:9},{name:'すばやさ+5',sp:15},{name:'最大MP+10',sp:22},{name:'ギラガード+',sp:42},{name:'かしこさ+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大HP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:20,MP:10,SPD:5,INT:15}},
+ {name:'ベタンガード', techniques:[{name:'最大HP+10',sp:4},{name:'守備力+5',sp:9},{name:'最大MP+10',sp:15},{name:'守備力+5',sp:22},{name:'ベタンガード+',sp:42},{name:'守備力+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:10,MP:20,DEF:15}},
+ {name:'体技ガード', techniques:[{name:'最大HP+10',sp:4},{name:'攻撃力+5',sp:10},{name:'最大MP+10',sp:19},{name:'守備力+5',sp:29},{name:'体技ふうじガード+',sp:54},{name:'最大HP+10',sp:70},{name:'自動MP回復',sp:100}], bonuses:{HP:20,MP:10,ATK:5,DEF:5}},
+ {name:'斬撃ガード', techniques:[{name:'最大HP+10',sp:4},{name:'すばやさ+5',sp:10},{name:'最大HP+10',sp:19},{name:'攻撃力+5',sp:29},{name:'斬撃ふうじガード+',sp:54},{name:'すばやさ+5',sp:70},{name:'せんせいりつアップ',sp:100}], bonuses:{HP:20,ATK:5,SPD:10}},
+ {name:'炎ブレスガード', techniques:[{name:'最大HP+10',sp:4},{name:'攻撃力+5',sp:9},{name:'最大HP+10',sp:15},{name:'攻撃力+5',sp:22},{name:'炎ブレスガード+',sp:42},{name:'攻撃力+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:20,MP:10,ATK:15}},
+ {name:'吹雪ブレスガード', techniques:[{name:'最大HP+10',sp:4},{name:'守備力+5',sp:9},{name:'最大HP+10',sp:15},{name:'守備力+5',sp:22},{name:'吹雪ブレスガード+',sp:42},{name:'守備力+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:20,MP:10,DEF:15}},
+ {name:'ザキガード', techniques:[{name:'最大HP+10',sp:4},{name:'最大MP+10',sp:10},{name:'最大HP+10',sp:19},{name:'最大MP+10',sp:29},{name:'ザキガード+',sp:54},{name:'最大HP+10',sp:70},{name:'自動HP回復',sp:100}], bonuses:{HP:30,MP:20}},
+ {name:'マヌーサガード', techniques:[{name:'最大MP+10',sp:4},{name:'かしこさ+5',sp:10},{name:'守備力+5',sp:19},{name:'最大HP+10',sp:29},{name:'マヌーサガード+',sp:54},{name:'最大MP+10',sp:70},{name:'しょうひMP半分',sp:100}], bonuses:{HP:10,MP:20,DEF:5,INT:5}},
+ {name:'どくガード', techniques:[{name:'最大HP+10',sp:4},{name:'最大MP+10',sp:10},{name:'最大HP+10',sp:19},{name:'最大MP+10',sp:29},{name:'どくガード+',sp:54},{name:'最大HP+10',sp:70},{name:'自動HP回復',sp:100}], bonuses:{HP:30,MP:20}},
+ {name:'マホトラガード', techniques:[{name:'最大MP+10',sp:4},{name:'すばやさ+5',sp:10},{name:'最大MP+10',sp:19},{name:'すばやさ+10',sp:29},{name:'マホトラガード+',sp:54},{name:'最大MP+10',sp:70},{name:'しょうひMP半分',sp:100}], bonuses:{MP:30,SPD:15}},
+ {name:'マホトーンガード', techniques:[{name:'最大MP+10',sp:4},{name:'かしこさ+5',sp:10},{name:'最大MP+10',sp:19},{name:'かしこさ+10',sp:29},{name:'マホトーンガード+',sp:54},{name:'最大MP+10',sp:70},{name:'しょうひMP半分',sp:100}], bonuses:{MP:20,SPD:15}},
+ {name:'息ふうじガード', techniques:[{name:'最大HP+10',sp:4},{name:'すばやさ+5',sp:10},{name:'最大HP+10',sp:19},{name:'すばやさ+10',sp:29},{name:'息ふうじガード+',sp:54},{name:'最大HP+10',sp:70},{name:'自動HP回復',sp:100}], bonuses:{HP:30,SPD:15}},
+ {name:'踊りふうじガード', techniques:[{name:'すばやさ+5',sp:4},{name:'すばやさ+5',sp:10},{name:'すばやさ+5',sp:19},{name:'すばやさ+5',sp:29},{name:'踊りふうじガード+',sp:54},{name:'すばやさ+10',sp:70},{name:'せんせいりつアップ',sp:100}], bonuses:{SPD:30}},
+ {name:'こんらんガード', techniques:[{name:'最大HP+10',sp:4},{name:'守備力+5',sp:10},{name:'最大HP+10',sp:19},{name:'守備力+10',sp:29},{name:'こんらんガード+',sp:54},{name:'最大HP+10',sp:70},{name:'せんせいりつアップ',sp:100}], bonuses:{HP:30,DEF:15}},
+ {name:'マインドガード', techniques:[{name:'最大HP+10',sp:4},{name:'守備力+5',sp:10},{name:'すばやさ+5',sp:19},{name:'最大HP+10',sp:29},{name:'マインドガード+',sp:54},{name:'守備力+10',sp:70},{name:'せんせいりつアップ',sp:100}], bonuses:{HP:20,DEF:15,SPD:5}},
+ {name:'マヒガード', techniques:[{name:'最大HP+10',sp:4},{name:'守備力+5',sp:10},{name:'すばやさ+5',sp:19},{name:'最大HP+10',sp:29},{name:'マヒガード+',sp:54},{name:'守備力+10',sp:70},{name:'自動HP回復',sp:100}], bonuses:{HP:20,DEF:15,SPD:5}},
+ {name:'ねむりガード', techniques:[{name:'最大HP+10',sp:4},{name:'すばやさ+5',sp:10},{name:'最大HP+10',sp:19},{name:'すばやさ+10',sp:29},{name:'ねむりガード+',sp:54},{name:'最大HP+10',sp:70},{name:'せんせいりつアップ',sp:100}], bonuses:{HP:30,SPD:20}},
+ {name:'ダウンガード', techniques:[{name:'最大HP+10',sp:4},{name:'攻撃力+5',sp:9},{name:'最大MP+10',sp:15},{name:'守備力+5',sp:22},{name:'ダウンガード+',sp:42},{name:'最大HP+10',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'攻撃力+5',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:20,MP:10,ATK:10,DEF:5}},
+ {name:'ルカニガード', techniques:[{name:'守備力+5',sp:4},{name:'すばやさ+5',sp:9},{name:'最大HP+10',sp:15},{name:'最大MP+10',sp:22},{name:'ルカニガード+',sp:42},{name:'守備力+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'最大MP+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:10,MP:20,DEF:10,SPD:5}},
+ {name:'ボミエガード', techniques:[{name:'最大MP+10',sp:4},{name:'すばやさ+5',sp:9},{name:'かしこさ+5',sp:15},{name:'最大HP+10',sp:22},{name:'ボミエガード+',sp:42},{name:'最大MP+10',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'すばやさ+5',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:10,MP:20,SPD:10,INT:5}},
+ {name:'フールガード', techniques:[{name:'かしこさ+5',sp:4},{name:'かしこさ+5',sp:9},{name:'最大HP+10',sp:15},{name:'最大MP+10',sp:22},{name:'フールガード+',sp:42},{name:'守備力+5',sp:52},{name:'しょうひMPせつやく',sp:64},{name:'かしこさ+10',sp:76},{name:'しょうひMP半分',sp:100}], bonuses:{HP:10,MP:10,DEF:5,INT:20}},
+ {name:'ハックガード', techniques:[{name:'最大HP+10',sp:4},{name:'攻撃力+5',sp:10},{name:'最大MP+10',sp:19},{name:'守備力+5',sp:29},{name:'ハックガード+',sp:54},{name:'かしこさ+5',sp:70},{name:'しょうひMP半分',sp:100}], bonuses:{HP:10,MP:10,ATK:5,DEF:5,INT:5}},
+ {name:'やみのばくえんSP', techniques:[{name:'メラゾーマ',sp:4},{name:'ドルモーア',sp:8},{name:'イオナズン',sp:13},{name:'れんごく斬り',sp:22},{name:'ばくれん斬り',sp:31},{name:'ダークマッシャー',sp:40},{name:'メラガイアー',sp:60},{name:'ドルマドン',sp:80},{name:'イオグランデ',sp:100}]},
+ {name:'聖なる吹雪SP', techniques:[{name:'バギクロス',sp:4},{name:'ギガデイン',sp:8},{name:'マヒャド',sp:13},{name:'ふうじん斬り',sp:22},{name:'ホーリーラッシュ',sp:31},{name:'ブリザーラッシュ',sp:40},{name:'バギムーチョ',sp:60},{name:'ジゴデイン',sp:80},{name:'マヒャデドス',sp:100}]},
+ {name:'グランスペルSP', techniques:[{name:'メラガイアー',sp:14},{name:'ジゴデイン',sp:28},{name:'ドルマドン',sp:42},{name:'バギムーチョ',sp:56},{name:'マヒャデドス',sp:70},{name:'イオグランデ',sp:85},{name:'ギラグレイド',sp:100}]},
+ {name:'グランドブレスSP', techniques:[{name:'あまい息',sp:5},{name:'全てをすいこむ',sp:11},{name:'もうどくの息',sp:19},{name:'まどいの息',sp:27},{name:'息をすいこむ',sp:35},{name:'やけつく息',sp:45},{name:'しゃくねつ',sp:60},{name:'かがやく息',sp:75},{name:'息ふうじガード+',sp:100}]},
+ {name:'けんごうSP', techniques:[{name:'れんごく斬り',sp:8},{name:'ばくれん斬り',sp:16},{name:'ふうじん斬り',sp:24},{name:'らいじん斬り',sp:32},{name:'ブリザーラッシュ',sp:40},{name:'ホーリーラッシュ',sp:48},{name:'ダークマッシャー',sp:56},{name:'ギガスラッシュ',sp:76},{name:'ギガブレイク',sp:100}]},
+ {name:'回復SP', techniques:[{name:'ベホイマ',sp:7},{name:'みかわしきゃく',sp:13},{name:'マホヤズン',sp:21},{name:'マジックバリア',sp:31},{name:'ベホマラー',sp:41},{name:'ザオリク',sp:56},{name:'まもりのきり',sp:64},{name:'リザオラル',sp:80},{name:'ベホマズン',sp:100}]},
+ {name:'サポーターSP', techniques:[{name:'ピオリム',sp:8},{name:'スクルト',sp:16},{name:'ボミオス',sp:24},{name:'ルカナン',sp:32},{name:'インテラ',sp:47},{name:'バイシオン',sp:62},{name:'マフール',sp:80},{name:'ダウンオール',sp:100}]},
+ {name:'げんじゅつSP', techniques:[{name:'マホトム',sp:8},{name:'ラリホー',sp:16},{name:'マホトラ',sp:25},{name:'マホトーン',sp:35},{name:'マヌーサ',sp:45},{name:'ラリホーマ',sp:60},{name:'メダパニ',sp:70},{name:'マジックハック',sp:80},{name:'メダパーニャ',sp:100}]},
+ {name:'ばくふうガードSP', techniques:[{name:'最大HP+20',sp:5},{name:'最大MP+20',sp:10},{name:'最大HP+30',sp:30},{name:'最大MP+30',sp:50},{name:'バギガード+',sp:70},{name:'イオガード+',sp:100}], bonuses:{HP:50,MP:50}},
+ {name:'しろくろガードSP', techniques:[{name:'最大HP+20',sp:5},{name:'最大MP+20',sp:10},{name:'最大HP+30',sp:30},{name:'最大MP+30',sp:50},{name:'デインガード+',sp:70},{name:'ドルマガード+',sp:100}], bonuses:{HP:50,MP:50}},
+ {name:'さばきのせんこうSP', techniques:[{name:'ギガデイン',sp:4},{name:'ベギラゴン',sp:8},{name:'いなずま',sp:12},{name:'らいじん斬り',sp:17},{name:'ホーリーラッシュ',sp:22},{name:'ジゴデイン',sp:41},{name:'ギラグレイド',sp:60},{name:'ジゴスパーク',sp:80},{name:'ビッグバン',sp:100}]},
+ {name:'HPアップSP', techniques:[{name:'最大HP+5',sp:5},{name:'最大HP+10',sp:13},{name:'最大HP+15',sp:23},{name:'最大HP+20',sp:33},{name:'最大HP+22',sp:43},{name:'最大HP+24',sp:53},{name:'最大HP+26',sp:63},{name:'最大HP+28',sp:73},{name:'最大HP+30',sp:85},{name:'最大HP+35',sp:100}], bonuses:{HP:215}},
+ {name:'MPアップSP', techniques:[{name:'最大MP+5',sp:5},{name:'最大MP+10',sp:13},{name:'最大MP+15',sp:23},{name:'最大MP+20',sp:33},{name:'最大MP+22',sp:43},{name:'最大MP+24',sp:53},{name:'最大MP+26',sp:63},{name:'最大MP+28',sp:73},{name:'最大MP+30',sp:85},{name:'最大MP+35',sp:100}], bonuses:{MP:215}},
+ {name:'攻撃力アップSP', techniques:[{name:'攻撃力+3',sp:5},{name:'攻撃力+5',sp:13},{name:'攻撃力+10',sp:23},{name:'攻撃力+12',sp:33},{name:'攻撃力+15',sp:43},{name:'攻撃力+18',sp:53},{name:'攻撃力+21',sp:63},{name:'攻撃力+24',sp:73},{name:'攻撃力+27',sp:85},{name:'攻撃力+30',sp:100}], bonuses:{ATK:165}},
+ {name:'守備力アップSP', techniques:[{name:'守備力+3',sp:5},{name:'守備力+5',sp:13},{name:'守備力+10',sp:23},{name:'守備力+12',sp:33},{name:'守備力+15',sp:43},{name:'守備力+18',sp:53},{name:'守備力+21',sp:63},{name:'守備力+24',sp:73},{name:'守備力+27',sp:85},{name:'守備力+30',sp:100}], bonuses:{DEF:165}},
+ {name:'すばやさアップSP', techniques:[{name:'すばやさ+3',sp:5},{name:'すばやさ+5',sp:13},{name:'すばやさ+10',sp:23},{name:'すばやさ+12',sp:33},{name:'すばやさ+15',sp:43},{name:'すばやさ+18',sp:53},{name:'すばやさ+21',sp:63},{name:'すばやさ+24',sp:73},{name:'すばやさ+27',sp:85},{name:'すばやさ+30',sp:100}], bonuses:{SPD:165}},
+ {name:'かしこさアップSP', techniques:[{name:'かしこさ+3',sp:5},{name:'かしこさ+5',sp:13},{name:'かしこさ+10',sp:23},{name:'かしこさ+12',sp:33},{name:'かしこさ+15',sp:43},{name:'かしこさ+18',sp:53},{name:'かしこさ+21',sp:63},{name:'かしこさ+24',sp:73},{name:'かしこさ+27',sp:85},{name:'かしこさ+30',sp:100}], bonuses:{INT:165}},
+ {name:'火炎ガードSP', techniques:[{name:'最大HP+20',sp:5},{name:'最大MP+20',sp:10},{name:'最大HP+30',sp:30},{name:'最大MP+30',sp:50},{name:'メラガード+',sp:70},{name:'炎ブレスガード+',sp:100}], bonuses:{HP:50,MP:50}},
+ {name:'吹雪ガードSP', techniques:[{name:'最大HP+20',sp:5},{name:'最大MP+20',sp:10},{name:'最大HP+30',sp:30},{name:'最大MP+30',sp:50},{name:'ヒャドガード+',sp:70},{name:'吹雪ブレスガード+',sp:100}], bonuses:{HP:50,MP:50}},
+ {name:'戦士', techniques:[{name:'かぶとわり',sp:5},{name:'最大HP+10',sp:10},{name:'メタル斬り',sp:17},{name:'攻撃力+10',sp:24},{name:'ドラゴン斬り',sp:32},{name:'最大HP+10',sp:40},{name:'さみだれ斬り',sp:49},{name:'攻撃力+10',sp:69},{name:'魔神斬り',sp:70},{name:'全ての武器装備',sp:100}], bonuses:{HP:20,ATK:20}},
+ {name:'まほうつかい', techniques:[{name:'バギマ',sp:5},{name:'最大MP+10',sp:10},{name:'メラミ',sp:17},{name:'かしこさ+10',sp:24},{name:'ヒャダルコ',sp:32},{name:'最大MP+10',sp:40},{name:'イオラ',sp:49},{name:'かしこさ+10',sp:69},{name:'マホトーン',sp:70},{name:'メドローア',sp:100}], bonuses:{MP:20,INT:20}},
+ {name:'そうりょ', techniques:[{name:'ホイミ',sp:5},{name:'最大MP+10',sp:10},{name:'キアリー',sp:17},{name:'かしこさ+5',sp:24},{name:'ベホイミ',sp:32},{name:'最大MP+10',sp:40},{name:'ザオラル',sp:49},{name:'かしこさ+18',sp:69},{name:'ザキ',sp:70},{name:'グランドクロス',sp:100}], bonuses:{MP:20,INT:20}},
+ {name:'ぶとうか', techniques:[{name:'ハートブレイク',sp:5},{name:'最大HP+10',sp:10},{name:'たいあたり',sp:17},{name:'攻撃力+10',sp:24},{name:'だいぼうぎょ',sp:32},{name:'すばやさ+18',sp:40},{name:'すてみ',sp:49},{name:'攻撃力+10',sp:69},{name:'ばくれつけん',sp:70},{name:'せんせいりつアップ',sp:100}], bonuses:{HP:10,ATK:20,SPD:18}},
+ {name:'けんじゃ', techniques:[{name:'リザオラル',sp:5},{name:'最大MP+10',sp:10},{name:'まぶしい光',sp:17},{name:'かしこさ+10',sp:24},{name:'ベホマラー',sp:32},{name:'最大MP+20',sp:40},{name:'ザオリク',sp:49},{name:'かしこさ+18',sp:69},{name:'光のはどう',sp:70},{name:'ビッグバン',sp:100}], bonuses:{MP:30,INT:28}},
+ {name:'とうぞく', techniques:[{name:'ピオラ',sp:5},{name:'すばやさ+10',sp:10},{name:'ぬすっと斬り',sp:17},{name:'すばやさ+10',sp:24},{name:'ピオリム',sp:32},{name:'すばやさ+10',sp:40},{name:'ゴールドアタック',sp:49},{name:'すばやさ+10',sp:59},{name:'みかわしきゃく',sp:70},{name:'ボミエガード+',sp:100}], bonuses:{SPD:40}},
+ {name:'ゆうしゃのふえ', techniques:[{name:'ルカニ',sp:5},{name:'メタルハンター',sp:15},{name:'ボミエ',sp:20},{name:'マヌーサガード+',sp:30},{name:'マホヤズン',sp:42},{name:'マインドガード+',sp:52},{name:'ラウンドゼロ',sp:68},{name:'てんしのきまぐれ',sp:82},{name:'ビッグバン',sp:100}]},
+ {name:'こうじちゅう', techniques:[{name:'いわなげ',sp:6},{name:'発火',sp:12},{name:'ほうでん',sp:18},{name:'水しぶき',sp:24},{name:'メダパニダンス',sp:34},{name:'踊りふうじガード+',sp:46},{name:'かまいたち',sp:52},{name:'全ての武器装備',sp:70},{name:'じごくの踊り',sp:100}]},
+ {name:'モリーセレクション', techniques:[{name:'ルカニ',sp:8},{name:'攻撃力+5',sp:17},{name:'バイキルト',sp:27},{name:'攻撃力+10',sp:39},{name:'バイシオン',sp:55},{name:'スカウト%アップ+',sp:100}], bonuses:{ATK:15}},
+ {name:'バトルロードマスター', techniques:[{name:'スライム斬り',sp:6},{name:'攻撃力+18',sp:14},{name:'ドラゴン斬り',sp:20},{name:'どくガード+',sp:30},{name:'フバーハ',sp:36},{name:'守備力+18',sp:44},{name:'アタックカンタ',sp:56},{name:'こんらんガード+',sp:66},{name:'ギガブレイク',sp:84},{name:'全ての武器装備',sp:100}], bonuses:{ATK:18,DEF:18}},
+ {name:'竜のひざけ', techniques:[{name:'はげしい炎',sp:6},{name:'バイキルト',sp:15},{name:'れんごく斬り',sp:23},{name:'ベホマラー',sp:32},{name:'火炎竜',sp:44},{name:'光のはどう',sp:55},{name:'ジゴデイン',sp:75},{name:'しゃくねつ',sp:100}]},
+ {name:'くろくかがやくやみ', techniques:[{name:'こごえる吹雪',sp:6},{name:'おたけび',sp:11},{name:'やみのはどう',sp:23},{name:'めいそう',sp:32},{name:'ジゴスパーク',sp:44},{name:'くろいきり',sp:60},{name:'ドルマドン',sp:75},{name:'かがやく息',sp:100}]}
+];
+let desiredTechniques = [];
+// カテゴリーごとに特技をまとめて登録します。カテゴリー名は各グループで1回だけ入力します。
+// 例：'攻撃(呪文)': ['メラ', 'メラミ', 'メラゾーマ']
+const TECHNIQUE_CATEGORY_GROUPS = {
+ '攻撃(呪文)': ['メラ', 'メラミ','メラゾーマ','メラガイアー','イオ','イオラ','イオナズン','イオグランデ','バギ','バギマ','バギクロス','バギムーチョ','ヒャド','ヒャダルコ','マヒャド','マヒャデドス','ギラ','ベギラマ','ベギラゴン','ギラグレイド','デイン','ライデイン','ギガデイン','ジゴデイン','ドルマ','ドルクマ','ドルモーア','ドルマドン','ザキ','ザラキ','メガンテ','ベタン','ベタドロン','グランドクロス','メドローア','マダンテ'], '攻撃(呪文以外)': ['火の息','火炎の息','はげしい炎','しゃくねつ','つめたい息','こおりの息','こごえる吹雪','かがやく息','火炎斬り','れんごく斬り','れっぱ斬り','ばくれん斬り','しんくう斬り','ふうじん斬り','いなずま斬り','らいじん斬り','ひょうけつ斬り','ブリザーラッシュ','ホーリーエッジ','ホーリーラッシュ','ダークスパイク','ダークマッシャー','メタル斬り','ドラゴン斬り','スライム斬り','しぜん斬り','まじゅう斬り','ぶっしつ斬り','あくま斬り','ゾンビ斬り','ミラクルソード','聖魔斬','さみだれ斬り','ギガスラッシュ','ギガブレイク','かぶとわり','魔神斬り','アサシンアタック','もろば斬り','ハートブレイク','ゴールドアタック','ぬすっと斬り','どく攻撃','もうどく斬り','マヒ攻撃','ねむり攻撃','メダパニ斬り','だつりょく斬り','ボミエアタック','フールシュート','ブレスクラッシュ','ブレイクダンス','マヌーサ斬り','いわなげ','じひびき','がんせきおとし','水しぶき','てっぽう水','つなみ','ほうでん','いなずま','ジゴスパーク','発火','おにび','火炎竜','かまいたち','しんくうは','トルネード','すてみ','特攻','たいあたり','死の踊り','しっぷうづき','みなごろし','ばくれつけん','ビッグバン','じごくの踊り'], '回復':['ホイミ','ベホイミ','ベホイマ','ベホマラー','ベホマズン','ザオラル','ザオリク','メガザル','メガザルダンス','ハッスルダンス','めいそう','リホイミ'], '敵弱体化': ['マホヘル','ダウン','ダウンオール','ルカニ','ルカナン','ボミエ','ボミオス','フール','マフール','マヌーサ','ラリホー','ラリホーマ','マホトラ','マホトム','マホトーン','メダパニ','メダパーニャ','マジックハック','あまい息','やけつく息','どくの息','もうどくの息','まどいの息','ふしぎな踊り','マホトラ踊り','メダパニダンス','さそう踊り','すなけむり','まぶしい光','ぶきみな光','やみのはどう','いてつくはどう','なめまわし','おたけび','踊りふうじ','くちをふさぐ','会心ふうじ','くろいきり','斬撃ふうじ','体技ふうじ','作戦ふうじ','ラウンドゼロ'], '味方補助': ['マホヤル','マホヤズン','マフエル','キアリー','キアリク','キアラル','バイキルト','バイシオン','スカラ','スクルト','ピオラ','ピオリム','インテ','インテラ','マホカンタ','アストロン','バーハ','フバーハ','マジックバリア','アタックカンタ','だいぼうぎょ','みかわしきゃく','光のはどう','息をすいこむ','ぎゃくふう','まもりのきり','全てをすいこむ','せいれいのうた','アモールの雨','みがわり','ダモーレ','リザオラル','リバース',], '特殊効果': ['メタルハンター','自動HP回復','自動MP回復','せんせいりつアップ','しょうひMPせつやく','しょうひMP半分','全ての武器装備','【特殊】マヒ攻撃','【特殊】どく攻撃','【特殊】こんらん攻撃','【特殊】ねむり攻撃','スカウト%アップ+','てんしのきまぐれ'], 'パラメータ変化': ['HPギャンブル','MPギャンブル','攻撃力ギャンブル','守備力ギャンブル','すばやさギャンブル','かしこさギャンブル','HPバブル','MPバブル','最大HP+5','最大HP+10','最大HP+15','最大HP+20','最大HP+22','最大HP+24','最大HP+26','最大HP+28','最大HP+30','最大HP+35','最大MP+5','最大MP+10','最大MP+15','最大MP+20','最大MP+22','最大MP+24','最大MP+26','最大MP+28','最大MP+30','最大MP+35','攻撃力+3','攻撃力+5','攻撃力+10','攻撃力+12','攻撃力+15','攻撃力+18','攻撃力+21','攻撃力+24','攻撃力+27','攻撃力+30','守備力+3','守備力+5','守備力+10','守備力+12','守備力+15','守備力+18','守備力+21','守備力+24','守備力+27','守備力+30','すばやさ+3','すばやさ+5','すばやさ+10','すばやさ+12','すばやさ+15','すばやさ+18','すばやさ+21','すばやさ+24','すばやさ+27','すばやさ+30','かしこさ+3','かしこさ+5','かしこさ+10','かしこさ+12','かしこさ+15','かしこさ+18','かしこさ+21','かしこさ+24','かしこさ+27','かしこさ+30'], '耐性アップ': ['メラガード+','イオガード+','バギガード+','ヒャドガード+','デインガード+','ドルマガード+','ギラガード+','ベタンガード+','体技ふうじガード+','斬撃ふうじガード+','炎ブレスガード+','吹雪ブレスガード+','ザキガード+','マヌーサガード+','どくガード+','マホトラガード+','マホトーンガード+','息ふうじガード+','踊りふうじガード+','こんらんガード+','マインドガード+','マヒガード+','ねむりガード+','ダウンガード+','ルカニガード+','ボミエガード+','フールガード+','ハックガード+']
+};
+// 既存の検索・分類処理が使う形式へ自動変換します。
+let techniqueCategories = Object.fromEntries(
+ Object.entries(TECHNIQUE_CATEGORY_GROUPS).flatMap(([category, techniques]) =>
+  techniques.map(technique => [String(technique).toLocaleLowerCase(), category])
+ )
+);
+
+function categoryNames(){ return Object.keys(TECHNIQUE_CATEGORY_GROUPS); }
+function categoryOf(technique){ const c=techniqueCategories[technique.toLocaleLowerCase()]; return Object.hasOwn(TECHNIQUE_CATEGORY_GROUPS,c)?c:null; }
+const requiredSkillIds = new Set();
+const excludedSkillIds = new Set();
+const excludedTechniques = new Set();
+let feasibilityCacheSignature = '';
+let feasibilityCache = new Map();
+function load() {
+  // HTMLに組み込まれた標準データから毎回起動します。ブラウザ保存データは読み込みません。
+  skills = DEFAULT_SKILLS.map(s => ({
+    id: makeId(),
+    name: s.name,
+    techniques: s.techniques.map(t=>({name:t.name,sp:t.sp})),
+    bonuses: Object.fromEntries(['HP','MP','ATK','DEF','SPD','INT'].map(k => [k, Number(s.bonuses?.[k]) || 0]))
+  }));
+  skillById = new Map(skills.map(skill => [skill.id, skill]));
+  rebuildTechniqueSourceIndex();
+}
+function switchTab(id){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function renderSearch(){
+ const q=clean($('searchTerm').value);
+ const grouped=new Map();
+ techniqueSourcesByKey.forEach((entry,key)=>{
+   if(!matchesNameSearch(entry.name,q))return;
+   grouped.set(key,{name:entry.name,items:entry.items.map(({skill,technique})=>({skill,sp:technique.sp}))});
+ });
+ const techniqueOrder=getTechniqueOrder();
+ const groups=[...grouped.values()].sort((a,b)=>(techniqueOrder.get(a.name.toLocaleLowerCase())??Number.MAX_SAFE_INTEGER)-(techniqueOrder.get(b.name.toLocaleLowerCase())??Number.MAX_SAFE_INTEGER));
+ $('searchResults').innerHTML=groups.length?groups.map(group=>{
+   const rows=group.items.map(item=>`<div class="skill-source-row"><span class="skill-source-name">${esc(item.skill.name)}</span><span class="skill-source-points">${item.sp===undefined?'SP未登録':esc(item.sp)+'Pt'}</span></div>`).join('');
+   return `<section class="technique-result-group"><h2 class="technique-result-heading">${esc(group.name)}</h2><div class="technique-result-items">${rows}</div></section>`;
+ }).join(''):'<div class="empty">該当する特技はありません。検索語を変えてください。</div>';
+}
+function groupTechniquesByCategory(techniques){
+ const buckets=new Map(categoryNames().map(category=>[category,[]]));
+ for(const technique of techniques){
+  const category=categoryOf(technique);
+  if(!buckets.has(category))continue;
+  buckets.get(category).push(technique);
+ }
+ return [...buckets].filter(([,items])=>items.length).map(([name,items])=>({name,techniques:items}));
+}
+function getAllTechniques(){
+  if(allTechniquesCache) return allTechniquesCache;
+
+  // カテゴリー順・カテゴリー内順を一度だけ索引化します。
+  const categoryRank = new Map(categoryNames().map((category,index)=>[category,index]));
+  const categoryPositions = new Map();
+  categoryNames().forEach(category=>{
+    (TECHNIQUE_CATEGORY_GROUPS[category]||[]).forEach((technique,itemIndex)=>{
+      const key=String(technique).toLocaleLowerCase();
+      if(!categoryPositions.has(key)) categoryPositions.set(key,itemIndex);
+    });
+  });
+
+  const ordered = [...techniqueSourcesByKey.values()].map((entry,fallbackIndex)=>{
+    const name=entry.name;
+    const key=name.toLocaleLowerCase();
+    const category=categoryOf(name);
+    return {
+      name,
+      categoryIndex:categoryRank.get(category)??Number.MAX_SAFE_INTEGER,
+      categoryPosition:categoryPositions.get(key),
+      fallbackIndex
+    };
+  });
+
+  ordered.sort((a,b)=>{
+    if(a.categoryIndex!==b.categoryIndex) return a.categoryIndex-b.categoryIndex;
+    if(a.categoryPosition!==undefined&&b.categoryPosition!==undefined) return a.categoryPosition-b.categoryPosition;
+    if(a.categoryPosition!==undefined) return -1;
+    if(b.categoryPosition!==undefined) return 1;
+    return a.fallbackIndex-b.fallbackIndex;
+  });
+
+  allTechniquesCache=ordered.map(item=>item.name);
+  return allTechniquesCache;
+}
+function getTechniqueOrder(){
+  if(!techniqueOrderCache){
+    techniqueOrderCache=new Map(getAllTechniques().map((name,index)=>[name.toLocaleLowerCase(),index]));
+  }
+  return techniqueOrderCache;
+}
+function renderTechniqueChecklist(){
+ const filter=clean($('techniqueFilter').value);
+ const all=getAllTechniques();
+ const shown=all.filter(t=>matchesNameSearch(t,filter));
+ const groups=groupTechniquesByCategory(shown);
+ $('techniqueChecklist').innerHTML=groups.length?groups.map(g=>`<details class="technique-category-group"><summary class="technique-category-heading">${esc(g.name)} <span class="muted" style="font-weight:normal;font-size:.85em">(${g.techniques.length})</span></summary><div class="technique-category-items">${g.techniques.map(t=>{
+  const checked=desiredTechniques.some(x=>x.toLocaleLowerCase()===t.toLocaleLowerCase());
+  return `<label><input type="checkbox" data-desired-technique="${esc(t)}" ${checked?'checked':''}>${esc(t)}</label>`;
+ }).join('')}</div></details>`).join(''):'<span class="muted">該当する特技がありません。</span>';
+ $('selectedTechniqueCount').textContent=`選択中：${desiredTechniques.length}個`;
+ renderSelectedTechniqueChips();
+}
+function renderSelectedTechniqueChips(){
+ const root=$('selectedTechniqueChips'); if(!root)return;
+ const groups=[];
+ const addGroup=(label,items,kind)=>{
+  if(!items.length)return;
+  groups.push(`<div class="selected-condition-group"><strong>${label}</strong><div class="pills">${items.map(item=>`<button type="button" class="pill remove-technique" data-remove-selection="${kind}" data-remove-value="${esc(item.value)}" aria-label="${esc(item.name)}を解除">${esc(item.name)} ×</button>`).join('')}</div></div>`);
+ };
+ addGroup('選択中の特技',desiredTechniques.map(t=>({name:t,value:t})),'technique');
+ addGroup('必須スキル',[...requiredSkillIds].map(id=>{const skill=skillById.get(id);return skill?{name:skill.name,value:id}:null;}).filter(Boolean),'required-skill');
+ addGroup('除外スキル',[...excludedSkillIds].map(id=>{const skill=skillById.get(id);return skill?{name:skill.name,value:id}:null;}).filter(Boolean),'excluded-skill');
+ addGroup('除外する特技',[...excludedTechniques].map(key=>({name:techniqueSourcesByKey.get(key)?.name||key,value:key})),'excluded-technique');
+ root.innerHTML=groups.length?groups.join(''):'<span class="muted">選択中の条件はありません。</span>';
+}
+function computeAddableTechniqueKeys(){
+ // 条件を満たす構成に実際に採用されるスキルと、追加可能な特技を同時に集計する。
+ const norm=x=>String(x??'').toLocaleLowerCase();
+ const allTechniques=getAllTechniques();
+ const techIndex=new Map(allTechniques.map((t,i)=>[norm(t),i]));
+ const allMask=allTechniques.length?(1n<<BigInt(allTechniques.length))-1n:0n;
+ const limit=Number($('maxSkills').value)||5;
+ const desiredKeys=[...new Set(desiredTechniques.map(norm))];
+ const bitByKey=new Map(desiredKeys.map((k,i)=>[k,1<<i]));
+ const fullMask=(1<<desiredKeys.length)-1;
+ const mins=STATUS_STATS.map(st=>Math.max(0,Number($('comboMin'+st.key).value)||0));
+ const required=skills.filter(s=>requiredSkillIds.has(s.id));
+ if(required.length>limit || required.some(s=>excludedSkillIds.has(s.id)))return {keys:new Set(),parameterSkillIds:new Set()};
+ const makeTechMask=skill=>{
+   let mask=0n;
+   skill.techniques.forEach(t=>{const i=techIndex.get(norm(t.name));if(i!==undefined)mask|=1n<<BigInt(i);});
+   return mask;
+ };
+ const options=skills.filter(skill=>!excludedSkillIds.has(skill.id)).map(skill=>{
+   let mask=0;
+   skill.techniques.forEach(t=>{mask|=bitByKey.get(norm(t.name))||0;});
+   const bonuses=STATUS_STATS.map(st=>Number(skill.bonuses?.[st.key])||0);
+   return {id:skill.id,mask,techMask:makeTechMask(skill),bonuses,required:requiredSkillIds.has(skill.id)};
+ }).filter(o=>o.mask||o.required||o.bonuses.some(v=>v!==0));
+ const requiredOptions=options.filter(o=>o.required),optional=options.filter(o=>!o.required);
+ if(requiredOptions.length>limit)return {keys:new Set(),parameterSkillIds:new Set()};
+ let initialMask=0,initialTotals=mins.map(()=>0),requiredTechMask=0n;
+ requiredOptions.forEach(o=>{initialMask|=o.mask;o.bonuses.forEach((v,i)=>initialTotals[i]+=v);requiredTechMask|=o.techMask;});
+ const n=optional.length;
+ const suffixMask=new Array(n+1).fill(0);
+ const suffixBonus=Array.from({length:n+1},()=>mins.map(()=>0));
+ for(let i=n-1;i>=0;i--){
+   suffixMask[i]=suffixMask[i+1]|optional[i].mask;
+   for(let j=0;j<mins.length;j++)suffixBonus[i][j]=suffixBonus[i+1][j]+Math.max(0,optional[i].bonuses[j]);
+ }
+ const memo=new Map();
+ function walk(start,used,mask,totals){
+   const meets=mask===fullMask&&totals.every((v,i)=>v>=mins[i]);
+   // 条件成立時点のスキル数を記録し、追加に使える枠を正しく計算します。
+   if(meets)return {mask:used<limit?allMask:0n,parameterSkillIds:new Set(),minUsed:0,combos:[{skillIds:[],parameterSkillIds:[]}]};
+   if(used>=limit||start>=n)return null;
+   if((mask|suffixMask[start])!==fullMask)return null;
+   for(let j=0;j<mins.length;j++)if(totals[j]+suffixBonus[start][j]<mins[j])return null;
+   const state=start+'|'+used+'|'+mask+'|'+totals.join(',');
+   if(memo.has(state))return memo.get(state);
+   let result=null;
+   for(let i=start;i<n;i++){
+     const o=optional[i],nextTotals=totals.map((v,j)=>v+o.bonuses[j]);
+     const child=walk(i+1,used+1,mask|o.mask,nextTotals);
+     if(child!==null){
+       const contributes=o.bonuses.some((v,j)=>mins[j]>0&&v>0);
+       const branchParameter=new Set(child.parameterSkillIds); if(contributes)branchParameter.add(o.id);
+       const branchUsed=child.minUsed+1;
+       if(result===null||branchUsed<result.minUsed){
+         result={mask:0n,parameterSkillIds:branchParameter,minUsed:branchUsed,combos:child.combos.map(c=>({skillIds:[...c.skillIds,o.id],parameterSkillIds:[...c.parameterSkillIds,...(contributes?[o.id]:[])]}))};
+       }else if(branchUsed===result.minUsed){
+         // 最少スキル数で条件を満たす各構成を個別に保持します。
+         for(const id of [...result.parameterSkillIds])if(!branchParameter.has(id))result.parameterSkillIds.delete(id);
+         result.combos.push(...child.combos.map(c=>({skillIds:[...c.skillIds,o.id],parameterSkillIds:[...c.parameterSkillIds,...(contributes?[o.id]:[])]})));
+       }
+       result.mask|=child.mask|o.techMask;
+     }
+   }
+   memo.set(state,result);
+   return result;
+ }
+ const found=walk(0,requiredOptions.length,initialMask,initialTotals);
+ if(found===null)return {keys:new Set(),parameterSkillIds:new Set(),combos:[]};
+ const finalMask=found.mask|requiredTechMask;
+ const keys=new Set();
+ for(const [key,index] of techIndex)if((finalMask&(1n<<BigInt(index)))!==0n)keys.add(key);
+ const parameterSkillIds=new Set(found.parameterSkillIds);
+ requiredOptions.forEach(o=>{if(o.bonuses.some((v,j)=>mins[j]>0&&v>0))parameterSkillIds.add(o.id);});
+ const requiredParameterIds=requiredOptions.filter(o=>o.bonuses.some((v,j)=>mins[j]>0&&v>0)).map(o=>o.id);
+ const combos=found.combos.map(c=>({skillIds:[...c.skillIds,...requiredOptions.map(o=>o.id)],parameterSkillIds:[...new Set([...c.parameterSkillIds,...requiredParameterIds])]}));
+ return {keys,parameterSkillIds,combos};
+}
+function renderExtraParameterBonuses(computed){
+ const root=$('extraParameterBonusList');
+ if(!root)return;
+ const limit=Number($('maxSkills').value)||5;
+ const mins=STATUS_STATS.map(st=>Math.max(0,Number($('comboMin'+st.key).value)||0));
+ const baseCombos=computed?.combos||[];
+ if(!baseCombos.length){root.innerHTML='<span class="muted">現在の条件で追加できるパラメータ上昇はありません。</span>';return;}
+ const maxCombos=2000, rendered=new Map();
+ const allBonusSkills=skills.filter(skill=>!excludedSkillIds.has(skill.id)&&STATUS_STATS.some(st=>(Number(skill.bonuses?.[st.key])||0)>0));
+ for(const base of baseCombos){
+   const used=new Set(base.skillIds);
+   const parameterUsed=new Set(base.parameterSkillIds);
+   // 特技を覚えるために採用されたスキルの補正は、追加条件に反映できるよう集計する。
+   // ただし、既存のステータス条件を満たすために使われたスキルの補正は二重計上しない。
+   const baseTotals=STATUS_STATS.map((st,i)=>base.skillIds.reduce((sum,id)=>{
+     const skill=skillById.get(id);
+     const bonus=Number(skill?.bonuses?.[st.key])||0;
+     // 条件達成に使ったスキルでも、条件に指定していない能力値の補正は候補に含める。
+     // 指定済み能力値について、その条件に加算済みの正の補正だけを二重計上防止のため除外する。
+     if(parameterUsed.has(id)&&mins[i]>0&&bonus>0)return sum;
+     return sum+bonus;
+   },0));
+   const freeSlots=Math.max(0,limit-used.size);
+   const candidates=allBonusSkills.filter(skill=>!used.has(skill.id)&&!parameterUsed.has(skill.id));
+   function addResult(totals){
+     const values=STATUS_STATS.map((st,i)=>({key:st.key,label:st.label,value:totals[i]})).filter(x=>x.value>0);
+     for(const value of values){
+       const signature=value.key+':'+value.value;
+       if(!rendered.has(signature))rendered.set(signature,value);
+       if(rendered.size>=maxCombos)return true;
+     }
+     return false;
+   }
+   // 追加スキルを選ばなくても、特技用スキルが持つ補正自体を選択肢として表示する。
+   if(baseTotals.some(v=>v>0)&&addResult(baseTotals))break;
+   if(!freeSlots)continue;
+   function walk(start,chosen,totals){
+     if(chosen.length&&addResult(totals))return true;
+     if(chosen.length>=freeSlots)return false;
+     for(let i=start;i<candidates.length;i++){
+       const skill=candidates[i];
+       const next=totals.map((v,j)=>v+(Number(skill.bonuses?.[STATUS_STATS[j].key])||0));
+       chosen.push(skill);
+       const capped=walk(i+1,chosen,next);
+       chosen.pop();
+       if(capped)return true;
+     }
+     return false;
+   }
+   if(walk(0,[],baseTotals))break;
+ }
+ if(!rendered.size){root.innerHTML='<span class="muted">現在の条件で追加できるパラメータ上昇はありません。</span>';return;}
+ const groups=STATUS_STATS.map(st=>({stat:st,values:[...rendered.values()].filter(x=>x.key===st.key).sort((a,b)=>b.value-a.value)})).filter(group=>group.values.length);
+ root.innerHTML=groups.map(({stat,values})=>`<details style="margin:6px 0;border:1px solid #dce3eb;border-radius:8px;padding:8px"><summary style="cursor:pointer;font-weight:600">${stat.label}（${values.length}種類）</summary><div class="pills" style="margin-top:8px">${values.map(x=>`<button type="button" class="secondary small" data-add-parameter-stat="${x.key}" data-add-parameter-value="${x.value}">${x.label}+${x.value}</button>`).join('')}</div></details>`).join('')+(rendered.size>=maxCombos?'<p class="hint">候補が多いため、先頭2,000種類まで表示しています。</p>':'');
+}
+function renderExtraTechniquePicker(){
+ const openCategories=new Set([...$('extraTechniqueChecklist').querySelectorAll('details[open]')].map(d=>d.dataset.category));
+ const filter=clean($('extraTechniqueFilter').value);
+ const chosen=new Set(desiredTechniques.map(t=>t.toLocaleLowerCase()));
+ const signature=JSON.stringify({desired:[...desiredTechniques].map(x=>x.toLocaleLowerCase()).sort(),required:[...requiredSkillIds].sort(),excluded:[...excludedSkillIds].sort(),limit:Number($('maxSkills').value)||5,mins:STATUS_STATS.map(st=>Number($('comboMin'+st.key).value)||0)});
+ if(signature!==feasibilityCacheSignature){
+   feasibilityCacheSignature=signature;
+   const computed=computeAddableTechniqueKeys();
+   renderExtraParameterBonuses(computed);
+   const plusPrefixes=['最大HP+','最大MP+','攻撃力+','守備力+','すばやさ+','かしこさ+'];
+   feasibilityCache=new Map(getAllTechniques().map(t=>{
+     const key=t.toLocaleLowerCase();
+     let visible=computed.keys.has(key);
+     if(visible&&plusPrefixes.some(prefix=>t.startsWith(prefix))){
+       const sources=getTechniqueSources(key).map(item=>item.skill);
+       // 6種類の＋特技は、条件を満たす構成に採用されたスキル以外にも所持元があれば表示する。
+       if(sources.length&&sources.every(skill=>computed.parameterSkillIds.has(skill.id)))visible=false;
+     }
+     return [key,visible];
+   }));
+ }
+ const all=getAllTechniques().filter(t=>{const key=t.toLocaleLowerCase();return !chosen.has(key)&&feasibilityCache.get(key);});
+ const shown=all.filter(t=>matchesNameSearch(t,filter));
+ const groups=groupTechniquesByCategory(shown);
+ $('extraTechniqueChecklist').innerHTML=groups.length?groups.map(g=>`<details class="technique-category-group" data-category="${esc(g.name)}" ${openCategories.has(g.name)?'open':''}><summary class="technique-category-heading">${esc(g.name)} <span class="muted" style="font-weight:normal;font-size:.85em">(${g.techniques.length})</span></summary><div class="technique-category-items">${g.techniques.map(t=>{
+   const key=t.toLocaleLowerCase();
+   const checked=desiredTechniques.some(x=>x.toLocaleLowerCase()===key);
+   const sources=getTechniqueSources(key).map(item=>item.skill.name);
+   return `<label><input type="checkbox" data-extra-technique="${esc(t)}" ${checked?'checked':''}>${esc(t)} <span class="muted">（${esc(sources.slice(0,3).join('、'))}${sources.length>3?' ほか':''}）</span></label>`;
+ }).join('')}</div></details>`).join(''):'<span class="muted">現在の検索条件とスキル上限で追加できる特技はありません。</span>';
+ $('extraTechniqueCount').textContent=`追加可能：${all.length}種類 ／ 検索条件に追加済み：${desiredTechniques.length}個`;
+}
+function renderRequiredSkills(){
+  const q=clean($('requiredSkillFilter')?.value);
+  const list=skills.filter(s=>matchesNameSearch(s.name,q));
+  $('requiredSkills').innerHTML=list.length?list.map(s=>`<label><input type="checkbox" data-required-skill="${esc(s.id)}" ${requiredSkillIds.has(s.id)?'checked':''}>${esc(s.name)}</label>`).join(''):'<span class="muted">該当するスキルはありません。</span>';
+}
+function renderExcludedSkills(){
+ const q=clean($('excludedSkillFilter')?.value);
+ const list=skills.filter(s=>matchesNameSearch(s.name,q));
+ $('excludedSkills').innerHTML=list.length?list.map(s=>`<label><input type="checkbox" data-excluded-skill="${esc(s.id)}" ${excludedSkillIds.has(s.id)?'checked':''}>${esc(s.name)}</label>`).join(''):'<span class="muted">該当するスキルはありません。</span>';
+}
+function renderExcludedTechniques(){
+ const openCategories=new Set([...$('excludedTechniquesList').querySelectorAll('details[open]')].map(d=>d.dataset.category));
+ const q=clean($('excludedTechniqueFilter')?.value);
+ const list=getAllTechniques().filter(t=>matchesNameSearch(t,q));
+ const groups=groupTechniquesByCategory(list);
+ $('excludedTechniquesList').innerHTML=groups.length?groups.map(g=>`<details class="technique-category-group" data-category="${esc(g.name)}" ${openCategories.has(g.name)?'open':''}><summary class="technique-category-heading">${esc(g.name)} <span class="muted" style="font-weight:normal;font-size:.85em">(${g.techniques.length})</span></summary><div class="technique-category-items">${g.techniques.map(t=>{
+   const key=t.toLocaleLowerCase();
+   const sources=getTechniqueSources(key).map(item=>item.skill.name);
+   return `<label><input type="checkbox" data-excluded-technique="${esc(t)}" ${excludedTechniques.has(key)?'checked':''}>${esc(t)} <span class="muted">（${esc(sources.slice(0,3).join('、'))}${sources.length>3?' ほか':''}）</span></label>`;
+ }).join('')}</div></details>`).join(''):'<span class="muted">該当する特技はありません。</span>';
+}
+function renderPlannerInputs(){
+  renderTechniqueChecklist();
+  renderExtraTechniquePicker();
+  renderRequiredSkills();
+  renderExcludedSkills();
+  renderExcludedTechniques();
+}
+function renderSkillList(){
+ const q=clean($('skillListTerm')?.value);
+ const list=skills.filter(s=>matchesNameSearch(s.name,q));
+ $('skillListResults').innerHTML=list.length?list.map(s=>{
+   const techniques=s.techniques.map(t=>{
+     const sp=t.sp;
+     return `<div class="skill-source-row"><span class="skill-source-name">${esc(t.name)}</span><span class="skill-source-points">${sp==null?'SP未登録':esc(sp)+'Pt'}</span></div>`;
+   }).join('');
+   const bonuses=STATUS_STATS.filter(st=>Number(s.bonuses?.[st.key])!==0).map(st=>`<span class="pill">${st.label}：+${esc(s.bonuses[st.key])}</span>`).join('');
+   return `<details class="technique-result-group"><summary class="technique-result-heading">${esc(s.name)} <span style="font-weight:normal;font-size:.85em">（${s.techniques.length}特技）</span></summary><div class="technique-result-items">${techniques}${bonuses?`<div class="pills" style="padding:10px 3px">${bonuses}</div>`:''}</div></details>`;
+ }).join(''):'<div class="empty">該当するスキルはありません。検索語を変えてください。</div>';
+}
+function renderSkills(){ renderPlannerInputs(); renderSearch(); renderSkillList(); }
+function renderAll(){ renderSkills(); }
+$('searchTerm').addEventListener('input',renderSearch);
+$('clearSearchTerm').addEventListener('click',()=>{
+ $('searchTerm').value='';
+ renderSearch();
+ $('searchTerm').focus();
+});
+$('skillListTerm').addEventListener('input',renderSkillList);
+$('clearSkillListTerm').addEventListener('click',()=>{
+ $('skillListTerm').value='';
+ renderSkillList();
+ $('skillListTerm').focus();
+});
+$('requiredSkillFilter').addEventListener('input',renderRequiredSkills);
+$('clearRequiredSkillFilter').addEventListener('click',()=>{
+ $('requiredSkillFilter').value='';
+ renderRequiredSkills();
+ $('requiredSkillFilter').focus();
+});
+$('techniqueFilter').addEventListener('input',renderTechniqueChecklist);
+$('clearTechniqueFilter').addEventListener('click',()=>{
+ $('techniqueFilter').value='';
+ renderTechniqueChecklist();
+ $('techniqueFilter').focus();
+});
+$('toggleExtraTechniqueSearch').addEventListener('click',()=>{
+ const box=$('extraTechniqueSearch'), opening=box.hidden;
+ box.hidden=!opening;
+ $('toggleExtraTechniqueSearch').setAttribute('aria-expanded',String(opening));
+ $('toggleExtraTechniqueSearch').textContent=opening?'− 追加できる特技を閉じる':'＋ 追加できる特技を探す';
+ if(opening)renderExtraTechniquePicker();
+});
+$('techniqueChecklist').addEventListener('change',e=>{
+ const t=e.target.dataset.desiredTechnique;
+ if(!t)return;
+ if(e.target.checked){
+   if(!desiredTechniques.some(x=>x.toLocaleLowerCase()===t.toLocaleLowerCase()))desiredTechniques.push(t);
+ }else{
+   desiredTechniques=desiredTechniques.filter(x=>x.toLocaleLowerCase()!==t.toLocaleLowerCase());
+ }
+ $('selectedTechniqueCount').textContent=`選択中：${desiredTechniques.length}個`;
+ renderSelectedTechniqueChips();
+});
+$('selectedTechniqueChips').addEventListener('click',e=>{
+ const button=e.target.closest('[data-remove-selection]');if(!button)return;
+ const kind=button.dataset.removeSelection,value=button.dataset.removeValue;
+ if(kind==='technique')desiredTechniques=desiredTechniques.filter(x=>x.toLocaleLowerCase()!==value.toLocaleLowerCase());
+ else if(kind==='required-skill')requiredSkillIds.delete(value);
+ else if(kind==='excluded-skill')excludedSkillIds.delete(value);
+ else if(kind==='excluded-technique')excludedTechniques.delete(value.toLocaleLowerCase());
+ if(kind==='technique'){renderTechniqueChecklist();renderExtraTechniquePicker();}
+ else if(kind==='required-skill'){renderRequiredSkills();renderExtraTechniquePicker();}
+ else if(kind==='excluded-skill'){renderExcludedSkills();renderExtraTechniquePicker();}
+ else if(kind==='excluded-technique'){renderExcludedTechniques();}
+ renderSelectedTechniqueChips();
+});
+$('requiredSkills').addEventListener('change',e=>{const id=e.target.dataset.requiredSkill;if(!id)return;if(e.target.checked)requiredSkillIds.add(id);else requiredSkillIds.delete(id);renderExtraTechniquePicker();renderSelectedTechniqueChips();});
+$('excludedSkillFilter').addEventListener('input',renderExcludedSkills);
+$('clearExcludedSkillFilter').addEventListener('click',()=>{$('excludedSkillFilter').value='';renderExcludedSkills();$('excludedSkillFilter').focus();});
+$('excludedSkills').addEventListener('change',e=>{const id=e.target.dataset.excludedSkill;if(!id)return;if(e.target.checked)excludedSkillIds.add(id);else excludedSkillIds.delete(id);renderSelectedTechniqueChips();});
+$('excludedTechniqueFilter').addEventListener('input',renderExcludedTechniques);
+$('clearExcludedTechniqueFilter').addEventListener('click',()=>{$('excludedTechniqueFilter').value='';renderExcludedTechniques();$('excludedTechniqueFilter').focus();});
+$('excludedTechniquesList').addEventListener('change',e=>{const t=e.target.dataset.excludedTechnique;if(!t)return;const key=t.toLocaleLowerCase();if(e.target.checked)excludedTechniques.add(key);else excludedTechniques.delete(key);renderSelectedTechniqueChips();});
+$('extraParameterBonusList').addEventListener('click',e=>{
+ const button=e.target.closest('[data-add-parameter-stat]');if(!button)return;
+ const key=button.dataset.addParameterStat,value=Math.max(0,Number(button.dataset.addParameterValue)||0);
+ const input=$('comboMin'+key);if(!input)return;
+ input.value=String(Math.max(0,Number(input.value)||0)+value);
+ feasibilityCacheSignature='';
+ renderExtraTechniquePicker();
+});
+$('maxSkills').addEventListener('change',renderExtraTechniquePicker);
+$('extraTechniqueFilter').addEventListener('input',renderExtraTechniquePicker);
+$('clearExtraTechniqueFilter').addEventListener('click',()=>{
+ $('extraTechniqueFilter').value='';
+ renderExtraTechniquePicker();
+ $('extraTechniqueFilter').focus();
+});
+$('extraTechniqueChecklist').addEventListener('change',e=>{
+ const t=e.target.dataset.extraTechnique;
+ if(!t)return;
+ const key=t.toLocaleLowerCase();
+ if(e.target.checked){
+   if(!desiredTechniques.some(x=>x.toLocaleLowerCase()===key))desiredTechniques.push(t);
+ }else{
+   desiredTechniques=desiredTechniques.filter(x=>x.toLocaleLowerCase()!==key);
+ }
+ renderTechniqueChecklist();
+ renderExtraTechniquePicker();
+});
+$('clearCombos').addEventListener('click',()=>{desiredTechniques=[];requiredSkillIds.clear();excludedSkillIds.clear();excludedTechniques.clear();$('techniqueFilter').value='';$('extraTechniqueFilter').value='';$('excludedSkillFilter').value='';$('excludedTechniqueFilter').value='';STATUS_STATS.forEach(st=>{const el=$('comboMin'+st.key);if(el)el.value='0';});$('comboResults').innerHTML='';$('searchProgress').hidden=true;$('searchProgress').textContent='';renderPlannerInputs();});
+
+const STATUS_STATS = [
+  {key:'HP', label:'HP'}, {key:'MP', label:'MP'}, {key:'ATK', label:'攻撃力'},
+  {key:'DEF', label:'守備力'}, {key:'SPD', label:'すばやさ'}, {key:'INT', label:'かしこさ'}
+];
+STATUS_STATS.forEach(st=>$('comboMin'+st.key).addEventListener('change',()=>{feasibilityCacheSignature='';renderExtraTechniquePicker();}));
+function findCombinedCombinations(){
+ const desired = desiredTechniques.slice();
+ const limit = Number($('maxSkills').value) || 5;
+ const out = $('comboResults');
+ const norm = x => String(x ?? '').toLocaleLowerCase();
+ const mins = {};
+ STATUS_STATS.forEach(st => mins[st.key] = Math.max(0, Number($('comboMin'+st.key).value) || 0));
+ const hasStatusCondition = STATUS_STATS.some(st => mins[st.key] > 0);
+ if (!desired.length && !hasStatusCondition) {
+   out.innerHTML = '<div class="empty">特技を1つ以上選ぶか、ステータスの最低上昇量を指定してください。</div>';
+   return;
+ }
+ const required = skills.filter(s => requiredSkillIds.has(s.id));
+ const conflict = required.filter(s=>excludedSkillIds.has(s.id));
+ if(conflict.length){out.innerHTML=`<div class="empty">必須スキルと除外スキルが重複しています：${conflict.map(s=>esc(s.name)).join('、')}</div>`;return;}
+ if (required.length > limit) {
+   out.innerHTML = `<div class="empty">必須スキルが${required.length}個あります。スキル数の上限を増やすか、必須スキルを減らしてください。</div>`;
+   return;
+ }
+ const missing = desired.filter(t => !techniqueSourcesByKey.has(norm(t)));
+ if (missing.length) {
+   out.innerHTML = `<div class="result"><strong>未登録の特技があります</strong><p>${missing.map(esc).join('、')}</p><span class="muted">その特技を覚えられるスキルを登録してください。</span></div>`;
+   return;
+ }
+
+ // 特技・必須条件・ステータス補正は、すべて同じ標準スキルデータから扱います。
+ const options = [];
+ const canLearnWithoutExcluded = (skill, technique) => {
+   const target=skill.techniques.find(t=>norm(t.name)===norm(technique));
+   const targetSP=Number(target?.sp);
+   if(!Number.isFinite(targetSP)) return !excludedTechniques.size;
+   return !skill.techniques.some(t=>excludedTechniques.has(norm(t.name)) && Number.isFinite(Number(t.sp)) && Number(t.sp)<=targetSP);
+ };
+ skills.forEach(s => {
+   if(excludedSkillIds.has(s.id)) return;
+   const covers = desired.filter(t => s.techniques.some(x => norm(x.name) === norm(t)) && canLearnWithoutExcluded(s,t));
+   if (covers.length || requiredSkillIds.has(s.id) || STATUS_STATS.some(st => Number(s.bonuses?.[st.key]) !== 0)) {
+     options.push({
+       id:'skill:'+s.id, name:s.name, source:s,
+       covers, required:requiredSkillIds.has(s.id),
+       bonuses:Object.fromEntries(STATUS_STATS.map(st=>[st.key,Number(s.bonuses?.[st.key])||0]))
+     });
+   }
+ });
+ const requiredOptions = options.filter(o => o.required);
+ let optional = options.filter(o => !o.required);
+ const desiredKeys=desired.map(norm);
+ const desiredBit=new Map(desiredKeys.map((k,i)=>[k,1<<i]));
+ const fullMask=(1<<desiredKeys.length)-1;
+ const optionMasks=optional.map(o=>o.covers.reduce((m,t)=>m|(desiredBit.get(norm(t))||0),0));
+ const bonusVectors=optional.map(o=>STATUS_STATS.map(st=>Number(o.bonuses[st.key])||0));
+ // 役立つ候補を先に探索し、5,000件の候補上限に早く到達できるようにする。
+ // 表示順位は後段でスキル数・条件超過量により改めて整列する。
+ const score=(i)=>{
+   let v=0, bits=optionMasks[i];
+   while(bits){v+=1;bits&=bits-1;}
+   for(let j=0;j<STATUS_STATS.length;j++) if(mins[STATUS_STATS[j].key]>0) v+=Math.max(0,bonusVectors[i][j])/Math.max(1,mins[STATUS_STATS[j].key]);
+   return v;
+ };
+ // 候補ごとの評価値は一度だけ計算し、並べ替え中の再計算をなくす。
+ // 同点の場合は元の候補順を維持する（従来の安定ソートと同じ順序）。
+ const order=optional.map((o,i)=>({index:i,value:score(i)}))
+   .sort((a,b)=>b.value-a.value)
+   .map(item=>item.index);
+ optional=order.map(i=>optional[i]);
+ const masks=order.map(i=>optionMasks[i]);
+ const bonuses=order.map(i=>bonusVectors[i]);
+ const suffixMasks=new Array(optional.length+1).fill(0);
+ const suffixBonuses=Array.from({length:optional.length+1},()=>STATUS_STATS.map(()=>0));
+ for(let i=optional.length-1;i>=0;i--){
+   suffixMasks[i]=suffixMasks[i+1]|masks[i];
+   for(let j=0;j<STATUS_STATS.length;j++) suffixBonuses[i][j]=suffixBonuses[i+1][j]+Math.max(0,bonuses[i][j]);
+ }
+ const initialCovered=new Set();
+ requiredOptions.forEach(o=>o.covers.forEach(t=>initialCovered.add(norm(t))));
+ const initialMask=desiredKeys.reduce((m,k,i)=>initialCovered.has(k)?m|(1<<i):m,0);
+ const minValues=STATUS_STATS.map(st=>mins[st.key]);
+ const initialTotals=STATUS_STATS.map(st=>0);
+ requiredOptions.forEach(o=>STATUS_STATS.forEach((st,j)=>initialTotals[j]+=Number(o.bonuses[st.key])||0));
+ const results=[];
+ const deadStates=new Set();
+ function walk(start, chosen, totals, mask) {
+   if(mask===fullMask && totals.every((v,j)=>minValues[j]<=0||v>=minValues[j])){
+     if(results.length<5000) results.push({chosen:chosen.slice(),totals:Object.fromEntries(STATUS_STATS.map((st,j)=>[st.key,totals[j]]))});
+     return;
+   }
+   if(chosen.length>=limit || results.length>=5000 || start>=optional.length) return;
+   if((mask|suffixMasks[start])!==fullMask) return;
+   for(let j=0;j<STATUS_STATS.length;j++) if(minValues[j]>0 && totals[j]+suffixBonuses[start][j]<minValues[j]) return;
+   // 同じ残候補位置・使用枠・習得状況・補正合計から先が不可能な場合は再探索しない。
+   const state=start+'|'+chosen.length+'|'+mask+'|'+totals.join(',');
+   if(deadStates.has(state)) return;
+   const before=results.length;
+   for(let i=start;i<optional.length && results.length<5000;i++){
+     // 再帰ごとの配列生成を避け、合計値を一時更新して復元する。
+     for(let j=0;j<STATUS_STATS.length;j++) totals[j]+=bonuses[i][j];
+     chosen.push(optional[i]);
+     walk(i+1,chosen,totals,mask|masks[i]);
+     chosen.pop();
+     for(let j=0;j<STATUS_STATS.length;j++) totals[j]-=bonuses[i][j];
+   }
+   if(results.length===before) deadStates.add(state);
+ }
+ if(requiredOptions.length<=limit) walk(0,requiredOptions.slice(),initialTotals,initialMask);
+
+ const unique = new Map();
+ results.forEach(r=>{
+   const key=r.chosen.map(o=>o.id).sort().join('|');
+   if (!unique.has(key)) unique.set(key,r);
+ });
+ const ranked=[...unique.values()].sort((a,b)=>{
+   if(a.chosen.length!==b.chosen.length)return a.chosen.length-b.chosen.length;
+   const overA=STATUS_STATS.reduce((sum,st)=>sum+(mins[st.key]>0?Math.max(0,a.totals[st.key]-mins[st.key]):0),0);
+   const overB=STATUS_STATS.reduce((sum,st)=>sum+(mins[st.key]>0?Math.max(0,b.totals[st.key]-mins[st.key]):0),0);
+   return overA-overB;
+ });
+ if(!ranked.length){
+   out.innerHTML=`<div class="empty">${limit}個以内では、指定した特技とステータス条件を同時に満たす組み合わせが見つかりませんでした。スキル枠の上限や登録データを確認してください。</div>`;
+   return;
+ }
+ const capped=results.length>=5000;
+ const conditionSummary = desired.length
+  ? `<div class="muted condition-summary"><strong>検索条件</strong><ul>${desired.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p><strong>検索結果 ${ranked.length}通り</strong></p></div>`
+  : '';
+ out.innerHTML=conditionSummary+`<p class="muted">候補：${ranked.length}通り。特技条件とステータス条件を同時に満たす組み合わせです。スキル数が少ない順に表示します（最大200通り）。${capped?' 探索候補が5,000件に達したため、それ以降は省略しています。':''}</p>`+
+ ranked.slice(0,200).map((r,i)=>{
+    const techniqueOptions=r.chosen.filter(o=>o.source.techniques.length);
+    const wantedSet=new Set(desired.map(norm));
+
+    // 組み合わせに含まれるスキルを一覧化し、条件に含めた特技を強調する。
+    const skillDetails=techniqueOptions.map(o=>{
+      // 除外対象の特技から後ろは、SPを割り振らない範囲として色分けする。
+      // 必須特技を習得するための停止点ではなく、除外特技そのものを色分け開始位置にする。
+      const excludedSPs=o.source.techniques
+        .filter(t=>excludedTechniques.has(norm(t.name)))
+        .map(t=>Number(t.sp))
+        .filter(Number.isFinite);
+      const firstExcludedSP=excludedSPs.length?Math.min(...excludedSPs):null;
+      const rows=o.source.techniques.map(t=>{
+        const sp=t.sp;
+        const stopped=firstExcludedSP!==null && Number.isFinite(Number(sp)) && Number(sp)>=firstExcludedSP;
+        const highlighted=wantedSet.has(norm(t.name))?' condition-technique':'';
+        const stoppedClass=stopped?' stopped-technique':'';
+        return `<div class="skill-source-row${highlighted}${stoppedClass}"><span class="skill-source-name">${esc(t.name)}</span><span class="skill-source-points">${sp==null?'SP未登録':esc(sp)+'Pt'}</span></div>`;
+      }).join('');
+      return `<details class="combo-technique"><summary>${esc(o.name)}（${o.source.techniques.length}特技）</summary><div class="technique-result-items">${rows}</div></details>`;
+    }).join('');
+
+    const bonusPills=STATUS_STATS.map(st=>`<span class="pill">${st.label}：${r.totals[st.key]>0?'+':''}${r.totals[st.key]}</span>`).join('');
+    return `<div class="result"><div class="result-title">候補 ${i+1}：${r.chosen.length}スキル</div>
+    <div class="pills">${r.chosen.map(o=>`<span class="pill">${o.required?'★必須：':''}${esc(o.name)}<span class="result-skill-actions"><button type="button" class="secondary" data-result-required-skill="${esc(o.source.id)}">必須にする</button><button type="button" class="secondary" data-result-excluded-skill="${esc(o.source.id)}">除外する</button></span></span>`).join('')}</div>
+    ${skillDetails?`<details class="combo-detail"><summary>スキルの詳細を見る</summary>${skillDetails}</details>`:''}
+    ${hasStatusCondition?`<p><strong>ステータス補正合計</strong></p><div class="pills">${bonusPills}</div>`:''}
+    </div>`;
+  }).join('')+(ranked.length>200?'<p class="hint">表示は先頭200通りまでです。</p>':'');
+}
+function closeExtraTechniqueSearch(){
+ const box=$('extraTechniqueSearch');
+ if(!box)return;
+ box.hidden=true;
+ $('toggleExtraTechniqueSearch').setAttribute('aria-expanded','false');
+ $('toggleExtraTechniqueSearch').textContent='＋ 追加できる特技を探す';
+}
+async function runComboSearch(){
+ const button=$('findCombos'),status=$('searchProgress');
+ if(button.disabled)return;
+ closeExtraTechniqueSearch();
+ button.disabled=true;button.textContent='検索中…';status.hidden=false;status.textContent='条件に合う組み合わせを検索しています。';$('comboResults').innerHTML='';
+ await new Promise(resolve=>setTimeout(resolve,30));
+ try{findCombinedCombinations();status.textContent='検索が完了しました。';}catch(err){console.error(err);status.textContent='検索中にエラーが発生しました。';$('comboResults').innerHTML='<div class="empty">検索に失敗しました。条件を減らして再度お試しください。</div>';}
+ finally{button.disabled=false;button.textContent='組み合わせを検索';}
+}
+$('comboResults').addEventListener('click',e=>{
+ const requiredButton=e.target.closest('[data-result-required-skill]');
+ const excludedButton=e.target.closest('[data-result-excluded-skill]');
+ const button=requiredButton||excludedButton;
+ if(!button)return;
+ const id=button.dataset.resultRequiredSkill||button.dataset.resultExcludedSkill;
+ if(requiredButton){excludedSkillIds.delete(id);requiredSkillIds.add(id);}
+ else{requiredSkillIds.delete(id);excludedSkillIds.add(id);}
+ renderRequiredSkills();
+ renderExcludedSkills();
+ renderExtraTechniquePicker();
+ renderSelectedTechniqueChips();
+});
+$('findCombos').addEventListener('click',runComboSearch);
+
+load();renderAll();
+</script>
+</body>
+</html>
